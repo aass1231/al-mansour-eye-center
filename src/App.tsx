@@ -26,18 +26,33 @@ const VALID_ROUTES = new Set<PageRoute>([
   '/appointments',
 ]);
 
+// Normalized base path prefix without trailing slash ('' for '/', '/al-mansour-eye-center' for GH Pages)
+const RAW_BASE = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+function stripBasePrefix(pathname: string): string {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (RAW_BASE && (clean === RAW_BASE || clean.startsWith(`${RAW_BASE}/`))) {
+    const stripped = clean.slice(RAW_BASE.length) || '/';
+    return stripped.startsWith('/') ? stripped : `/${stripped}`;
+  }
+  return clean;
+}
+
 function parseRouteFromLocation(): { route: PageRoute; serviceParam?: string } {
-  // Support both pathname (/about) and hash (#/about?service=...)
+  // Support both hash routes (#/about?service=...) and base-prefixed pathnames (/al-mansour-eye-center/about)
   const hash = window.location.hash;
   if (hash.startsWith('#/')) {
     const [rawPath, rawSearch] = hash.slice(1).split('?');
-    const route = VALID_ROUTES.has(rawPath as PageRoute) ? (rawPath as PageRoute) : '/';
+    const normalizedHash = rawPath.replace(/\/+$/, '') || '/';
+    const route = VALID_ROUTES.has(normalizedHash as PageRoute)
+      ? (normalizedHash as PageRoute)
+      : '/';
     const params = new URLSearchParams(rawSearch || '');
     return { route, serviceParam: params.get('service') || undefined };
   }
 
-  const pathname = window.location.pathname;
-  const route = VALID_ROUTES.has(pathname as PageRoute) ? (pathname as PageRoute) : '/';
+  const relativePath = stripBasePrefix(window.location.pathname);
+  const route = VALID_ROUTES.has(relativePath as PageRoute) ? (relativePath as PageRoute) : '/';
   const params = new URLSearchParams(window.location.search);
   return { route, serviceParam: params.get('service') || undefined };
 }
@@ -104,7 +119,8 @@ function AppShell() {
   }, [locationState.route, lang]);
 
   const navigate = (route: PageRoute, query?: string) => {
-    const url = query ? `${route}?${query}` : route;
+    const baseTarget = route === '/' ? `${RAW_BASE}/` : `${RAW_BASE}${route}`;
+    const url = query ? `${baseTarget}?${query}` : baseTarget;
     window.history.pushState({}, '', url);
     const params = new URLSearchParams(query || '');
     setLocationState({

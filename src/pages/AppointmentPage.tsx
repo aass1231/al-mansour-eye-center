@@ -96,8 +96,9 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
 
     setSubmitting(true);
     setStatus(null);
+    const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
     try {
-      const res = await fetch('/api/appointments', {
+      const res = await fetch(`${apiBase}/api/appointments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

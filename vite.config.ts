@@ -4,8 +4,23 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+const SPA_ROUTES = [
+  'about',
+  'services',
+  'surgeries',
+  'technology',
+  'doctors',
+  'patient-guide',
+  'faq',
+  'contact',
+  'appointments',
+];
+
+export default defineConfig(({command}) => {
+  const base = command === 'build' ? (process.env.VITE_BASE_PATH || '/al-mansour-eye-center/') : '/';
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -24,6 +39,18 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          // GitHub Pages static SPA support: emit .nojekyll, 404.html, and per-route index.html
+          const indexHtmlPath = path.resolve(distDir, 'index.html');
+          if (fs.existsSync(indexHtmlPath)) {
+            fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '');
+            fs.copyFileSync(indexHtmlPath, path.resolve(distDir, '404.html'));
+            for (const route of SPA_ROUTES) {
+              const routeDir = path.resolve(distDir, route);
+              fs.mkdirSync(routeDir, {recursive: true});
+              fs.copyFileSync(indexHtmlPath, path.resolve(routeDir, 'index.html'));
+            }
           }
         },
       },
