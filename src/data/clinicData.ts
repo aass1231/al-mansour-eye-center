@@ -32,6 +32,13 @@ export const CLINIC_IMAGES = {
   clinicArchitecture: clinicArchImg,
 } as const;
 
+export const CLINIC_VIDEO_SOURCES = [
+  `${import.meta.env.BASE_URL}uploads/your-eyes-are-better-than-a-4k-camera-wa-966b5d.mp4`,
+  `${import.meta.env.BASE_URL}videos/your-eyes-are-better-than-a-4k-camera-wa-966b5d.mp4`,
+  `${import.meta.env.BASE_URL}${encodeURIComponent('Your eyes are better than a 4K camera. Watch this! 👁️📸.mp4')}`,
+  `${import.meta.env.BASE_URL}uploads/${encodeURIComponent('Your eyes are better than a 4K camera. Watch this! 👁️📸.mp4')}`,
+] as const;
+
 export const CLINIC_PHONES = ['07840244043', '07840244042', '07744178818'] as const;
 
 export const CLINIC_SOCIALS = {
