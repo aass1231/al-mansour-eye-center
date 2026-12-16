@@ -57,21 +57,21 @@ export function SurgeriesPage({ onNavigate }: SurgeriesPageProps) {
     <>
       <CinematicBackdrop opacity={1} />
       <main className="relative z-10 min-h-screen py-section">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-12">
-          <header className="seamless-panel max-w-3xl flex flex-col gap-gutter-md rounded-[28px_64px_24px_52px/48px_24px_56px_28px] p-gutter-xl md:-mx-gutter-lg">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-12">
+          <header className="seamless-panel max-w-3xl flex flex-col gap-gutter-md rounded-[22px_48px_20px_40px/36px_20px_44px_22px] sm:rounded-[28px_64px_24px_52px/48px_24px_56px_28px] p-5 sm:p-gutter-xl md:p-10 xl:-mx-gutter-lg">
             <span className="font-label text-label-sm text-lavender-soft">
               {copy.eyebrow}
             </span>
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">
               {copy.pageTitle}
             </h1>
-            <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty">
+            <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
               {copy.pageIntro}
             </p>
           </header>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <article className="lg:col-span-12 seamless-panel group relative overflow-hidden rounded-[28px_64px_24px_56px/52px_24px_60px_28px] md:rounded-[38px_92px_32px_72px/68px_32px_80px_36px] min-h-[340px] flex flex-col justify-end p-gutter-xl md:p-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+            <article className="md:col-span-2 lg:col-span-12 seamless-panel group relative overflow-hidden rounded-[22px_44px_20px_40px/38px_20px_44px_22px] sm:rounded-[28px_64px_24px_56px/52px_24px_60px_28px] md:rounded-[38px_92px_32px_72px/68px_32px_80px_36px] min-h-[260px] sm:min-h-[300px] lg:min-h-[340px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-12">
               <SeamlessImage
                 src={CLINIC_IMAGES.cataract}
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -90,7 +90,7 @@ export function SurgeriesPage({ onNavigate }: SurgeriesPageProps) {
               </div>
             </article>
 
-            <article className="lg:col-span-5 seamless-panel group relative overflow-hidden rounded-[56px_24px_48px_28px/28px_52px_24px_48px] md:rounded-[84px_32px_68px_36px/36px_76px_32px_68px] min-h-[380px] flex flex-col justify-end p-gutter-xl md:p-10">
+            <article className="md:col-span-1 lg:col-span-5 seamless-panel group relative overflow-hidden rounded-[40px_20px_36px_22px/22px_38px_20px_36px] sm:rounded-[56px_24px_48px_28px/28px_52px_24px_48px] md:rounded-[84px_32px_68px_36px/36px_76px_32px_68px] min-h-[280px] sm:min-h-[320px] lg:min-h-[380px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-10">
               <SeamlessImage
                 src={CLINIC_IMAGES.visionCorrection}
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -109,7 +109,7 @@ export function SurgeriesPage({ onNavigate }: SurgeriesPageProps) {
               </div>
             </article>
 
-            <article className="lg:col-span-7 seamless-panel group relative overflow-hidden rounded-[24px_52px_60px_28px/52px_28px_32px_56px] md:rounded-[32px_72px_88px_36px/76px_36px_40px_84px] min-h-[380px] flex flex-col justify-end p-gutter-xl md:p-10">
+            <article className="md:col-span-1 lg:col-span-7 seamless-panel group relative overflow-hidden rounded-[20px_38px_44px_22px/38px_22px_24px_40px] sm:rounded-[24px_52px_60px_28px/52px_28px_32px_56px] md:rounded-[32px_72px_88px_36px/76px_36px_40px_84px] min-h-[280px] sm:min-h-[320px] lg:min-h-[380px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-10">
               <SeamlessImage
                 src={CLINIC_IMAGES.retina}
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -128,7 +128,7 @@ export function SurgeriesPage({ onNavigate }: SurgeriesPageProps) {
               </div>
             </article>
 
-            <article className="lg:col-span-12 seamless-panel group relative overflow-hidden rounded-[56px_28px_24px_64px/28px_52px_56px_24px] md:rounded-[84px_36px_32px_92px/36px_72px_80px_32px] min-h-[300px] flex flex-col justify-end p-gutter-xl md:p-12">
+            <article className="md:col-span-2 lg:col-span-12 seamless-panel group relative overflow-hidden rounded-[40px_22px_20px_44px/22px_38px_40px_20px] sm:rounded-[56px_28px_24px_64px/28px_52px_56px_24px] md:rounded-[84px_36px_32px_92px/36px_72px_80px_32px] min-h-[250px] sm:min-h-[280px] lg:min-h-[300px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-12">
               <SeamlessImage
                 src={CLINIC_IMAGES.eyelidCare}
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -148,7 +148,7 @@ export function SurgeriesPage({ onNavigate }: SurgeriesPageProps) {
             </article>
           </div>
 
-          <div className="seamless-panel rounded-[24px_56px_24px_48px/44px_24px_48px_24px] p-gutter-xl md:px-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+          <div className="seamless-panel rounded-[20px_44px_20px_36px/34px_20px_38px_20px] sm:rounded-[24px_56px_24px_48px/44px_24px_48px_24px] p-5 sm:p-gutter-xl md:px-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
             <p className="font-body text-body-md text-dark-on-surface max-w-2xl">
               {copy.preopNotice}
             </p>

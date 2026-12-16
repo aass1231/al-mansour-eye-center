@@ -12,7 +12,7 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
     <div
       id="cinematic-video-backdrop"
       aria-hidden="true"
-      className="fixed inset-0 w-screen min-h-screen z-0 pointer-events-none overflow-hidden transition-opacity duration-500"
+      className="fixed inset-0 w-full h-dvh z-0 pointer-events-none overflow-hidden transition-opacity duration-500"
       style={{ opacity }}
     >
       {!posterError ? (
@@ -21,12 +21,12 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
           alt=""
           referrerPolicy="no-referrer"
           onError={() => setPosterError(true)}
-          className="w-full h-full object-cover object-center scale-[1.03]"
+          className="w-full h-full object-cover object-[56%_center] sm:object-center scale-[1.03]"
         />
       ) : (
         <div className="w-full h-full bg-gradient-to-br from-midnight-purple via-deep-aubergine to-midnight-purple" />
       )}
-      <div className="absolute inset-0 bg-dark-surface-dim/45" />
+      <div className="absolute inset-0 bg-gradient-to-b from-dark-surface-dim/55 via-dark-surface-dim/45 to-dark-surface-dim/65" />
     </div>
   );
 }

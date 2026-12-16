@@ -56,27 +56,27 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
     <>
       <CinematicBackdrop opacity={1} />
       <main className="relative z-10 min-h-screen py-section">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-section">
-          <header className="organic-a seamless-panel max-w-3xl flex flex-col gap-gutter-md p-gutter-xl md:p-10 md:-mx-gutter-lg">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-section">
+          <header className="organic-a seamless-panel max-w-3xl flex flex-col gap-gutter-md p-5 sm:p-gutter-xl md:p-10 xl:-mx-gutter-lg">
             <span className="font-label text-label-sm text-lavender-soft">
               {copy.eyebrow}
             </span>
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">
               {copy.pageTitle}
             </h1>
-            <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty">
+            <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
               {copy.pageIntro}
             </p>
           </header>
 
           <section className="seamless-panel organic-b group relative overflow-hidden">
-            <div className="relative min-h-[340px] overflow-hidden flex items-end p-gutter-xl md:p-12">
+            <div className="relative min-h-[260px] sm:min-h-[300px] md:min-h-[340px] overflow-hidden flex items-end p-5 sm:p-gutter-xl md:p-12">
               <SeamlessImage
                 src={CLINIC_IMAGES.clinicArchitecture}
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-midnight-purple/95 via-midnight-purple/55 to-transparent" />
-              <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg w-full">
+              <div className="absolute inset-0 bg-gradient-to-t from-midnight-purple/95 via-midnight-purple/60 to-transparent" />
+              <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-gutter-lg w-full">
                 <div className="flex flex-col gap-gutter-xs max-w-xl">
                   <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                     {copy.assetNoticeBadge}
@@ -94,7 +94,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                     e.preventDefault();
                     onNavigate('/appointments');
                   }}
-                  className="inline-flex items-center justify-center min-h-[44px] px-gutter-xl rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shrink-0"
+                  className="inline-flex items-center justify-center min-h-[44px] px-gutter-xl rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shrink-0 self-start md:self-auto"
                 >
                   {common.ctaAppointment}
                 </a>
@@ -102,7 +102,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:rtl:divide-x-reverse divide-violet-royal/25">
-              <article className="group/item p-gutter-xl md:p-10 flex flex-col gap-gutter-sm hover:bg-deep-aubergine/35 transition-colors duration-300">
+              <article className="group/item p-5 sm:p-gutter-xl md:p-8 lg:p-10 flex flex-col gap-gutter-sm hover:bg-deep-aubergine/35 transition-colors duration-300">
                 <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                   01 · CLINICAL SCOPE
                 </span>
@@ -114,7 +114,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 </p>
               </article>
 
-              <article className="group/item p-gutter-xl md:p-10 flex flex-col gap-gutter-sm hover:bg-deep-aubergine/35 transition-colors duration-300">
+              <article className="group/item p-5 sm:p-gutter-xl md:p-8 lg:p-10 flex flex-col gap-gutter-sm hover:bg-deep-aubergine/35 transition-colors duration-300">
                 <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                   02 · EVALUATION FIRST
                 </span>
@@ -126,7 +126,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 </p>
               </article>
 
-              <article className="group/item p-gutter-xl md:p-10 flex flex-col gap-gutter-sm hover:bg-deep-aubergine/35 transition-colors duration-300">
+              <article className="group/item p-5 sm:p-gutter-xl md:p-8 lg:p-10 flex flex-col gap-gutter-sm hover:bg-deep-aubergine/35 transition-colors duration-300">
                 <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                   03 · TRANSPARENCY
                 </span>

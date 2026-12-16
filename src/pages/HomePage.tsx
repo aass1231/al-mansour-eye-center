@@ -82,8 +82,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
       <div id="post-eye-video-zone" className="relative z-10">
         {/* INTERACTIVE MEDICAL GALLERY (6 SPECIALTIES -> 3D STAGE) */}
         <section ref={galleryRef} id="medical-gallery" className="py-section bg-dark-surface/55">
-          <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg">
-            <header className="max-w-2xl mb-12 flex flex-col gap-gutter-md">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg">
+            <header className="max-w-2xl mb-8 sm:mb-12 flex flex-col gap-3 sm:gap-gutter-md">
               <span className="font-label text-label-sm text-lavender-soft">
                 {copy.galleryEyebrow}
               </span>
@@ -95,7 +95,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </p>
             </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
               {SERVICES_DATA.map((svc, idx) => {
                 const isWide = idx === 0 || idx === 5;
                 return (
@@ -103,7 +103,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     key={svc.slug}
                     type="button"
                     onClick={() => setActiveService(svc)}
-                    className={`${svc.homeSpan} seamless-panel ${svc.organicClass} group relative overflow-hidden text-start transition-all duration-700 ease-out flex flex-col justify-between p-gutter-xl md:p-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lavender-soft`}
+                    className={`${svc.homeSpan} seamless-panel ${svc.organicClass} group relative overflow-hidden text-start transition-all duration-700 ease-out flex flex-col justify-between p-5 sm:p-gutter-lg md:p-gutter-xl lg:p-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lavender-soft`}
                   >
                     <SeamlessImage
                       src={svc.img}
@@ -127,11 +127,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     <div
                       className={`relative z-10 flex ${
                         isWide
-                          ? 'flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg'
-                          : 'flex-col gap-gutter-md'
-                      } mt-auto pt-12`}
+                          ? 'flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-gutter-lg'
+                          : 'flex-col gap-3 sm:gap-gutter-md'
+                      } mt-auto pt-8 sm:pt-12`}
                     >
-                      <div className="flex flex-col gap-gutter-sm max-w-2xl">
+                      <div className="flex flex-col gap-2 sm:gap-gutter-sm max-w-2xl">
                         <h3
                           className={`font-display ${
                             isWide
@@ -145,7 +145,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                           {lang === 'ar' ? svc.arSub : svc.enSub}
                         </p>
                       </div>
-                      <div className="inline-flex items-center gap-gutter-sm text-lavender-soft font-label text-label-lg shrink-0 pt-2">
+                      <div className="inline-flex items-center gap-gutter-sm text-lavender-soft font-label text-label-lg shrink-0 pt-1">
                         <span>{copy.enterStage}</span>
                         <span
                           className={`material-symbols-outlined text-lavender-soft transition-transform duration-300 ${
@@ -166,7 +166,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
         {/* CONFIRMED TECHNOLOGIES OVERVIEW (CINEMATIC OPTICS PANEL) */}
         <section className="py-section bg-dark-surface-container-low/55">
-          <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg">
             <div className="seamless-panel organic-c group relative overflow-hidden">
               <SeamlessImage
                 src={CLINIC_IMAGES.technologyOptics}
@@ -175,7 +175,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <div className="absolute inset-0 bg-gradient-to-r from-midnight-purple/95 via-midnight-purple/80 to-midnight-purple/55 rtl:bg-gradient-to-l" />
 
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-0">
-                <div className="lg:col-span-5 p-gutter-xl md:p-12 flex flex-col justify-between gap-gutter-lg border-b lg:border-b-0 lg:border-e border-violet-royal/25">
+                <div className="lg:col-span-5 p-5 sm:p-gutter-lg md:p-10 lg:p-12 flex flex-col justify-between gap-gutter-lg border-b lg:border-b-0 lg:border-e border-violet-royal/25">
                   <div className="flex flex-col gap-gutter-md">
                     <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                       {copy.techEyebrow}
@@ -197,7 +197,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   >
                     <span>{copy.techCta}</span>
                     <span
-                      className="material-symbols-outlined text-base transition-transform duration-300 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1"
+                      className="material-symbols-outlined text-base transition-transform duration-300 group-hover/btn:translate-x-1 rtl:rotate-180 rtl:group-hover/btn:-translate-x-1"
                       aria-hidden="true"
                     >
                       arrow_forward
@@ -218,7 +218,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         e.preventDefault();
                         onNavigate('/technology');
                       }}
-                      className="group/row p-gutter-xl md:px-10 md:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:bg-deep-aubergine/40 transition-colors duration-300"
+                      className="group/row p-5 sm:p-gutter-lg md:px-10 md:py-8 flex flex-row items-center justify-between gap-4 sm:gap-gutter-md hover:bg-deep-aubergine/40 transition-colors duration-300"
                     >
                       <div className="flex flex-col gap-1 max-w-lg">
                         <span className="font-label text-label-sm text-lavender-soft">
@@ -232,7 +232,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         </p>
                       </div>
                       <span
-                        className="material-symbols-outlined text-lavender-soft/75 group-hover/row:text-lavender-pale transition-transform duration-300 group-hover/row:translate-x-1 rtl:group-hover/row:-translate-x-1 shrink-0"
+                        className="material-symbols-outlined text-lavender-soft/75 group-hover/row:text-lavender-pale transition-transform duration-300 group-hover/row:translate-x-1 rtl:-scale-x-100 rtl:group-hover/row:-translate-x-1 shrink-0"
                         aria-hidden="true"
                       >
                         north_east
@@ -247,8 +247,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
         {/* MEDICAL TEAM & PATIENT GUIDANCE (ASYMMETRIC EDITORIAL PANELS) */}
         <section className="py-section bg-dark-surface/65">
-          <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <article className="lg:col-span-7 seamless-panel organic-d group relative overflow-hidden min-h-[340px] flex flex-col justify-end p-gutter-xl md:p-12">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+            <article className="md:col-span-1 lg:col-span-7 seamless-panel organic-d group relative overflow-hidden min-h-[280px] sm:min-h-[320px] lg:min-h-[340px] flex flex-col justify-end p-5 sm:p-gutter-lg md:p-gutter-xl lg:p-12">
               <SeamlessImage
                 src={CLINIC_IMAGES.clinicArchitecture}
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -270,11 +270,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate('/doctors');
                   }}
-                  className="self-start inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded-full border border-lavender-soft/35 text-lavender-pale bg-deep-aubergine/50 font-label text-label-lg hover:bg-violet-royal/70 hover:border-lavender-soft/70 transition-all duration-300 mt-2"
+                  className="self-start inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded-full border border-lavender-soft/35 text-lavender-pale bg-deep-aubergine/50 font-label text-label-lg hover:bg-violet-royal/70 hover:border-lavender-soft/70 transition-all duration-300 mt-1"
                 >
                   <span>{copy.doctorsCta}</span>
                   <span
-                    className="material-symbols-outlined text-base transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+                    className="material-symbols-outlined text-base transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
                     aria-hidden="true"
                   >
                     arrow_forward
@@ -283,7 +283,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </div>
             </article>
 
-            <article className="lg:col-span-5 seamless-panel organic-e group relative overflow-hidden min-h-[340px] flex flex-col justify-between p-gutter-xl md:p-12">
+            <article className="md:col-span-1 lg:col-span-5 seamless-panel organic-e group relative overflow-hidden min-h-[280px] sm:min-h-[320px] lg:min-h-[340px] flex flex-col justify-between p-5 sm:p-gutter-lg md:p-gutter-xl lg:p-12">
               <div className="absolute inset-0 bg-gradient-to-br from-violet-electric/15 via-transparent to-midnight-purple/80 opacity-70 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative z-10 flex flex-col gap-gutter-md">
                 <span className="font-label text-label-sm text-lavender-soft tracking-widest">
@@ -296,7 +296,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   {copy.guideDesc}
                 </p>
               </div>
-              <div className="relative z-10 flex flex-wrap gap-gutter-md pt-gutter-lg border-t border-violet-royal/25">
+              <div className="relative z-10 flex flex-wrap gap-3 sm:gap-gutter-md pt-gutter-lg border-t border-violet-royal/25">
                 <a
                   href="#/patient-guide"
                   onClick={(e) => {

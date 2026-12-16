@@ -2,6 +2,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Custom Breakpoint for Standard Mobile (375px+) */
+  --breakpoint-xs: 23.4375rem;
+
   /* Brand & Surface Palette */
   --color-midnight-purple: #10091F;
   --color-deep-aubergine: #21113D;
@@ -51,56 +54,84 @@
   --font-label: "IBM Plex Sans Arabic", sans-serif;
   --font-mono: "Spline Sans Mono", monospace;
 
-  /* Custom Type Scale */
-  --text-display-lg: 48px;
-  --text-display-lg--line-height: 58px;
-  --text-display-lg--letter-spacing: -0.5px;
+  /* Fluid & Responsive Type Scale */
+  --text-display-lg: clamp(2.125rem, 1.5rem + 1.8vw, 3.125rem);
+  --text-display-lg--line-height: 1.22;
+  --text-display-lg--letter-spacing: -0.015em;
   --text-display-lg--font-weight: 600;
 
-  --text-display-lg-mobile: 30px;
-  --text-display-lg-mobile--line-height: 38px;
-  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile: clamp(1.625rem, 1.35rem + 1.2vw, 2.125rem);
+  --text-display-lg-mobile--line-height: 1.28;
+  --text-display-lg-mobile--letter-spacing: -0.01em;
   --text-display-lg-mobile--font-weight: 600;
 
-  --text-headline-lg: 34px;
-  --text-headline-lg--line-height: 44px;
-  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg: clamp(1.625rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-headline-lg--line-height: 1.3;
+  --text-headline-lg--letter-spacing: -0.01em;
   --text-headline-lg--font-weight: 600;
 
-  --text-headline-lg-mobile: 24px;
-  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile: clamp(1.3125rem, 1.15rem + 0.8vw, 1.625rem);
+  --text-headline-lg-mobile--line-height: 1.34;
   --text-headline-lg-mobile--letter-spacing: 0px;
   --text-headline-lg-mobile--font-weight: 600;
 
-  --text-headline-md: 28px;
-  --text-headline-md--line-height: 36px;
+  --text-headline-md: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+  --text-headline-md--line-height: 1.32;
   --text-headline-md--letter-spacing: 0px;
   --text-headline-md--font-weight: 600;
 
-  --text-title-lg: 20px;
-  --text-title-lg--line-height: 28px;
+  --text-title-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-title-lg--line-height: 1.4;
   --text-title-lg--letter-spacing: 0px;
   --text-title-lg--font-weight: 600;
 
-  --text-body-lg: 17px;
-  --text-body-lg--line-height: 28px;
+  --text-body-lg: clamp(0.975rem, 0.92rem + 0.25vw, 1.075rem);
+  --text-body-lg--line-height: 1.65;
   --text-body-lg--letter-spacing: 0px;
   --text-body-lg--font-weight: 400;
 
-  --text-body-md: 15px;
-  --text-body-md--line-height: 24px;
-  --text-body-md--letter-spacing: 0.1px;
+  --text-body-md: 0.9375rem;
+  --text-body-md--line-height: 1.6;
+  --text-body-md--letter-spacing: 0.006em;
   --text-body-md--font-weight: 400;
 
-  --text-label-lg: 14px;
-  --text-label-lg--line-height: 20px;
-  --text-label-lg--letter-spacing: 0.2px;
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.43;
+  --text-label-lg--letter-spacing: 0.012em;
   --text-label-lg--font-weight: 600;
 
-  --text-label-sm: 12px;
-  --text-label-sm--line-height: 16px;
-  --text-label-sm--letter-spacing: 0.8px;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1.35;
+  --text-label-sm--letter-spacing: 0.05em;
   --text-label-sm--font-weight: 500;
+}
+
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+}
+
+/* Responsive section vertical rhythm */
+@media (max-width: 767px) {
+  :root {
+    --spacing-section: 44px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --spacing-section: 52px;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --spacing-section: 76px;
+  }
 }
 
 .material-symbols-outlined {
@@ -124,21 +155,34 @@
   display: block;
   width: 100% !important;
   height: 100% !important;
+  touch-action: none;
 }
 
 .seamless-panel {
   background: radial-gradient(
     ellipse 92% 88% at 50% 45%,
-    rgba(33, 17, 61, 0.74) 0%,
-    rgba(16, 9, 31, 0.42) 68%,
-    rgba(16, 9, 31, 0.08) 100%
+    rgba(33, 17, 61, 0.78) 0%,
+    rgba(16, 9, 31, 0.48) 68%,
+    rgba(16, 9, 31, 0.14) 100%
   );
-  box-shadow: 0 28px 70px -28px rgba(128, 82, 200, 0.22);
-  transition: border-radius 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+  border: 1px solid rgba(182, 154, 232, 0.14);
+  box-shadow: 0 28px 70px -28px rgba(128, 82, 200, 0.24);
+  transition: border-radius 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease, border-color 0.4s ease;
 }
 
 .seamless-panel:hover {
-  box-shadow: 0 32px 84px -24px rgba(182, 154, 232, 0.28);
+  box-shadow: 0 32px 84px -24px rgba(182, 154, 232, 0.3);
+}
+
+/* Subtle tactile highlight on touch devices where hover is unavailable */
+@media (hover: none) {
+  .seamless-panel {
+    border-color: rgba(229, 201, 138, 0.2);
+  }
+  .seamless-panel:active {
+    border-color: rgba(229, 201, 138, 0.48);
+    box-shadow: 0 24px 60px -20px rgba(212, 175, 55, 0.22);
+  }
 }
 
 .seamless-media {
@@ -156,23 +200,45 @@
   );
 }
 
+/* Organic Curved Silhouettes scaled intelligently across breakpoints */
 .organic-a {
-  border-radius: 26px 58px 22px 48px / 44px 22px 52px 26px;
+  border-radius: 22px 44px 18px 38px / 34px 18px 42px 22px;
 }
 .organic-b {
-  border-radius: 54px 22px 46px 26px / 24px 52px 22px 44px;
+  border-radius: 42px 18px 36px 22px / 20px 42px 18px 36px;
 }
 .organic-c {
-  border-radius: 22px 48px 56px 24px / 48px 24px 26px 52px;
+  border-radius: 18px 38px 44px 20px / 38px 20px 22px 42px;
 }
 .organic-d {
-  border-radius: 48px 26px 22px 54px / 26px 48px 52px 22px;
+  border-radius: 38px 22px 18px 42px / 22px 38px 42px 18px;
 }
 .organic-e {
-  border-radius: 58px 24px 44px 22px / 22px 48px 24px 54px;
+  border-radius: 44px 20px 36px 18px / 18px 38px 20px 42px;
 }
 .organic-f {
-  border-radius: 24px 52px 26px 58px / 52px 26px 44px 22px;
+  border-radius: 20px 42px 22px 44px / 42px 22px 36px 18px;
+}
+
+@media (min-width: 431px) {
+  .organic-a {
+    border-radius: 26px 58px 22px 48px / 44px 22px 52px 26px;
+  }
+  .organic-b {
+    border-radius: 54px 22px 46px 26px / 24px 52px 22px 44px;
+  }
+  .organic-c {
+    border-radius: 22px 48px 56px 24px / 48px 24px 26px 52px;
+  }
+  .organic-d {
+    border-radius: 48px 26px 22px 54px / 26px 48px 52px 22px;
+  }
+  .organic-e {
+    border-radius: 58px 24px 44px 22px / 22px 48px 24px 54px;
+  }
+  .organic-f {
+    border-radius: 24px 52px 26px 58px / 52px 26px 44px 22px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -284,6 +350,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .seamless-panel,
   .seamless-panel::before,
   .seamless-panel::after {

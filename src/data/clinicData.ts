@@ -76,9 +76,9 @@ export const SERVICES_DATA: ServiceItem[] = [
     enSub: 'General eye exams, vision assessment, eye disease diagnosis, corneal & lens evaluation, and preoperative screening.',
     img: CLINIC_IMAGES.eyeExam,
     organicClass: 'organic-a',
-    homeSpan: 'lg:col-span-12 min-h-[340px]',
-    catalogCurve: 'rounded-[28px_68px_24px_56px/52px_24px_64px_28px] md:rounded-[40px_96px_32px_72px/68px_32px_84px_36px]',
-    catalogImgCurve: 'rounded-[22px_56px_18px_44px/44px_18px_52px_22px]',
+    homeSpan: 'md:col-span-2 lg:col-span-12 min-h-[260px] sm:min-h-[300px] lg:min-h-[340px]',
+    catalogCurve: 'rounded-[20px_42px_18px_36px/34px_18px_40px_20px] sm:rounded-[28px_68px_24px_56px/52px_24px_64px_28px] md:rounded-[40px_96px_32px_72px/68px_32px_84px_36px]',
+    catalogImgCurve: 'rounded-[16px_36px_14px_30px/28px_14px_34px_16px] sm:rounded-[22px_56px_18px_44px/44px_18px_52px_22px]',
     color: 0x8052c8,
     hotspots: [
       {
@@ -113,9 +113,9 @@ export const SERVICES_DATA: ServiceItem[] = [
     enSub: 'Cataract diagnosis, cataract removal, and intraocular lens (IOL) implantation.',
     img: CLINIC_IMAGES.cataract,
     organicClass: 'organic-b',
-    homeSpan: 'lg:col-span-7 min-h-[380px]',
-    catalogCurve: 'rounded-[64px_24px_52px_28px/28px_56px_24px_48px] md:rounded-[92px_32px_68px_36px/36px_80px_32px_68px]',
-    catalogImgCurve: 'rounded-[48px_20px_40px_24px/24px_44px_20px_38px]',
+    homeSpan: 'md:col-span-1 lg:col-span-7 min-h-[280px] sm:min-h-[320px] lg:min-h-[380px]',
+    catalogCurve: 'rounded-[40px_18px_36px_20px/20px_38px_18px_34px] sm:rounded-[64px_24px_52px_28px/28px_56px_24px_48px] md:rounded-[92px_32px_68px_36px/36px_80px_32px_68px]',
+    catalogImgCurve: 'rounded-[32px_14px_28px_16px/16px_30px_14px_28px] sm:rounded-[48px_20px_40px_24px/24px_44px_20px_38px]',
     color: 0xb69ae8,
     hotspots: [
       {
@@ -148,9 +148,9 @@ export const SERVICES_DATA: ServiceItem[] = [
     enSub: 'SMILE Pro, VISX, ICL lenses, and laser vision correction assessment.',
     img: CLINIC_IMAGES.visionCorrection,
     organicClass: 'organic-c',
-    homeSpan: 'lg:col-span-5 min-h-[380px]',
-    catalogCurve: 'rounded-[24px_52px_64px_28px/56px_28px_32px_60px] md:rounded-[32px_72px_88px_36px/76px_36px_40px_84px]',
-    catalogImgCurve: 'rounded-[20px_42px_52px_24px/44px_24px_28px_48px]',
+    homeSpan: 'md:col-span-1 lg:col-span-5 min-h-[280px] sm:min-h-[320px] lg:min-h-[380px]',
+    catalogCurve: 'rounded-[18px_36px_42px_20px/38px_20px_22px_40px] sm:rounded-[24px_52px_64px_28px/56px_28px_32px_60px] md:rounded-[32px_72px_88px_36px/76px_36px_40px_84px]',
+    catalogImgCurve: 'rounded-[14px_30px_36px_16px/30px_16px_18px_32px] sm:rounded-[20px_42px_52px_24px/44px_24px_28px_48px]',
     color: 0x9f7aea,
     hotspots: [
       {
@@ -184,9 +184,9 @@ export const SERVICES_DATA: ServiceItem[] = [
     enSub: 'Diabetic retinopathy, retinal disease assessment, vitreoretinal surgery, and vitrectomy.',
     img: CLINIC_IMAGES.retina,
     organicClass: 'organic-d',
-    homeSpan: 'lg:col-span-5 min-h-[380px]',
-    catalogCurve: 'rounded-[56px_28px_24px_64px/28px_52px_56px_24px] md:rounded-[80px_36px_32px_88px/36px_72px_80px_32px]',
-    catalogImgCurve: 'rounded-[44px_24px_20px_52px/24px_42px_46px_20px]',
+    homeSpan: 'md:col-span-1 lg:col-span-5 min-h-[280px] sm:min-h-[320px] lg:min-h-[380px]',
+    catalogCurve: 'rounded-[38px_20px_18px_42px/20px_36px_38px_18px] sm:rounded-[56px_28px_24px_64px/28px_52px_56px_24px] md:rounded-[80px_36px_32px_88px/36px_72px_80px_32px]',
+    catalogImgCurve: 'rounded-[30px_16px_14px_34px/16px_28px_30px_14px] sm:rounded-[44px_24px_20px_52px/24px_42px_46px_20px]',
     color: 0xc4b5fd,
     hotspots: [
       {
@@ -220,9 +220,9 @@ export const SERVICES_DATA: ServiceItem[] = [
     enSub: 'Eyelid conditions, eyelid surgery, and strabismus assessment and treatment.',
     img: CLINIC_IMAGES.eyelidCare,
     organicClass: 'organic-e',
-    homeSpan: 'lg:col-span-7 min-h-[380px]',
-    catalogCurve: 'rounded-[60px_24px_48px_24px/24px_52px_28px_56px] md:rounded-[88px_32px_68px_28px/28px_76px_36px_80px]',
-    catalogImgCurve: 'rounded-[48px_20px_38px_20px/20px_42px_24px_44px]',
+    homeSpan: 'md:col-span-1 lg:col-span-7 min-h-[280px] sm:min-h-[320px] lg:min-h-[380px]',
+    catalogCurve: 'rounded-[40px_18px_34px_18px/18px_36px_20px_38px] sm:rounded-[60px_24px_48px_24px/24px_52px_28px_56px] md:rounded-[88px_32px_68px_28px/28px_76px_36px_80px]',
+    catalogImgCurve: 'rounded-[32px_14px_26px_14px/14px_28px_16px_30px] sm:rounded-[48px_20px_38px_20px/20px_42px_24px_44px]',
     color: 0xa78bfa,
     hotspots: [
       {
@@ -255,9 +255,9 @@ export const SERVICES_DATA: ServiceItem[] = [
     enSub: 'Dry eye evaluation, ocular surface assessment, and treatment planning.',
     img: CLINIC_IMAGES.dryEye,
     organicClass: 'organic-f',
-    homeSpan: 'lg:col-span-12 min-h-[300px]',
-    catalogCurve: 'rounded-[28px_56px_32px_64px/56px_28px_48px_24px] md:rounded-[36px_80px_40px_92px/80px_36px_68px_32px]',
-    catalogImgCurve: 'rounded-[24px_44px_26px_52px/44px_24px_38px_20px]',
+    homeSpan: 'md:col-span-2 lg:col-span-12 min-h-[250px] sm:min-h-[280px] lg:min-h-[300px]',
+    catalogCurve: 'rounded-[20px_38px_22px_42px/38px_20px_34px_18px] sm:rounded-[28px_56px_32px_64px/56px_28px_48px_24px] md:rounded-[36px_80px_40px_92px/80px_36px_68px_32px]',
+    catalogImgCurve: 'rounded-[16px_30px_18px_34px/30px_16px_28px_14px] sm:rounded-[24px_44px_26px_52px/44px_24px_38px_20px]',
     color: 0xddd6fe,
     hotspots: [
       {

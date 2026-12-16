@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CLINIC_PHONES, PageRoute } from '../data/clinicData';
+import { CLINIC_IMAGES, CLINIC_PHONES, PageRoute } from '../data/clinicData';
 import { useLanguage } from '../context/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,11 +26,11 @@ interface AnatomicalLabel {
 const ANATOMICAL_STRUCTURES: AnatomicalLabel[] = [
   { id: 'cornea', ar: 'القرنية', en: 'Cornea', pos: new THREE.Vector3(0, 0.35, 1.38), minP: 0.05, maxP: 0.72 },
   { id: 'iris', ar: 'القزحية', en: 'Iris', pos: new THREE.Vector3(0.48, 0.22, 1.05), minP: 0.15, maxP: 0.75 },
-  { id: 'pupil', ar: 'البؤبؤ', en: 'Pupil', pos: new THREE.Vector3(0, 0, 1.08), minP: 0.20, maxP: 0.68 },
+  { id: 'pupil', ar: 'البؤبؤ', en: 'Pupil', pos: new THREE.Vector3(0, 0, 1.08), minP: 0.2, maxP: 0.68 },
   { id: 'lens', ar: 'العدسة', en: 'Lens', pos: new THREE.Vector3(-0.35, -0.18, 0.68), minP: 0.42, maxP: 0.85 },
   { id: 'vitreous', ar: 'الجسم الزجاجي', en: 'Vitreous Body', pos: new THREE.Vector3(0.35, -0.3, -0.1), minP: 0.48, maxP: 0.88 },
-  { id: 'retina', ar: 'الشبكية', en: 'Retina', pos: new THREE.Vector3(-0.45, 0.35, -0.92), minP: 0.50, maxP: 0.90 },
-  { id: 'choroid', ar: 'المشيمية', en: 'Choroid', pos: new THREE.Vector3(0.55, 0.45, -0.85), minP: 0.52, maxP: 0.90 },
+  { id: 'retina', ar: 'الشبكية', en: 'Retina', pos: new THREE.Vector3(-0.45, 0.35, -0.92), minP: 0.5, maxP: 0.9 },
+  { id: 'choroid', ar: 'المشيمية', en: 'Choroid', pos: new THREE.Vector3(0.55, 0.45, -0.85), minP: 0.52, maxP: 0.9 },
   { id: 'optic-nerve', ar: 'العصب البصري', en: 'Optic Nerve', pos: new THREE.Vector3(0, -0.1, -1.35), minP: 0.55, maxP: 0.92 },
 ];
 
@@ -149,6 +149,52 @@ function detectSoftwareGl(): boolean {
   }
 }
 
+interface CameraFraming {
+  fov: number;
+  startX: number;
+  startY: number;
+  startZ: number;
+  exitZ: number;
+}
+
+function computeCameraFraming(width: number, height: number, lang: 'ar' | 'en'): CameraFraming {
+  const aspect = width / Math.max(height, 1);
+  const isDesktop = width >= 1024;
+  const isPortrait = aspect < 1;
+  const isShortLandscape = !isDesktop && height < 480;
+
+  let fov = 40;
+  if (aspect < 0.68) fov = 56;
+  else if (aspect < 0.9) fov = 50;
+  else if (isPortrait) fov = 46;
+  else if (isShortLandscape) fov = 44;
+
+  let startX = 0;
+  let startY = 0.1;
+  let startZ = 4.8;
+
+  if (isDesktop) {
+    // Mirror eye horizontally so the eye sits opposite the text column in both Arabic (RTL) and English (LTR)
+    const sign = lang === 'ar' ? 1 : -1;
+    startX = sign * (width >= 1600 ? 1.45 : 1.3);
+    startY = 0.12;
+    startZ = width >= 1600 ? 4.9 : 4.75;
+  } else if (isPortrait) {
+    // Center eye in upper-middle viewport above bottom-docked editorial card
+    startX = 0;
+    startY = -0.34;
+    startZ = aspect < 0.65 ? 5.65 : 5.15;
+  } else {
+    // Landscape phone or tablet (<1024px)
+    startX = lang === 'ar' ? 0.55 : -0.55;
+    startY = -0.08;
+    startZ = isShortLandscape ? 5.2 : 4.8;
+  }
+
+  const exitZ = isPortrait ? 5.0 : 4.4;
+  return { fov, startX, startY, startZ, exitZ };
+}
+
 export function EyeHeroCanvas({
   onNavigate,
   onScrollToGallery,
@@ -156,7 +202,7 @@ export function EyeHeroCanvas({
 }: EyeHeroCanvasProps) {
   const { lang, common } = useLanguage();
   const copy = HOME_COPY[lang];
-  const langRef = useRef(lang);
+  const langRef = useRef<'ar' | 'en'>(lang);
   langRef.current = lang;
 
   const trackRef = useRef<HTMLElement | null>(null);
@@ -165,6 +211,7 @@ export function EyeHeroCanvas({
   const trackBgRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const labelsLayerRef = useRef<HTMLDivElement | null>(null);
+  const syncFramingRef = useRef<(() => void) | null>(null);
 
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [phaseIndex, setPhaseIndex] = useState(1);
@@ -174,13 +221,15 @@ export function EyeHeroCanvas({
 
   useEffect(() => {
     const labelLayer = labelsLayerRef.current;
-    if (!labelLayer) return;
-    Array.from(labelLayer.children).forEach((child, idx) => {
-      const st = ANATOMICAL_STRUCTURES[idx];
-      if (st) {
-        child.textContent = lang === 'ar' ? st.ar : st.en;
-      }
-    });
+    if (labelLayer) {
+      Array.from(labelLayer.children).forEach((child, idx) => {
+        const st = ANATOMICAL_STRUCTURES[idx];
+        if (st) {
+          child.textContent = lang === 'ar' ? st.ar : st.en;
+        }
+      });
+    }
+    syncFramingRef.current?.();
   }, [lang]);
 
   useEffect(() => {
@@ -197,12 +246,13 @@ export function EyeHeroCanvas({
     }
 
     const isSoftwareGl = detectSoftwareGl();
+    const isNarrowViewport = window.innerWidth < 768;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isNarrowViewport ? 'default' : 'high-performance',
       });
     } catch {
       setWebglUnavailable(true);
@@ -213,8 +263,9 @@ export function EyeHeroCanvas({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    const maxDpr = isSoftwareGl ? 1 : isNarrowViewport ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    renderer.setSize(container.clientWidth, Math.max(container.clientHeight, 1));
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -233,13 +284,19 @@ export function EyeHeroCanvas({
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     pmremGenerator.dispose();
 
+    let framing = computeCameraFraming(
+      container.clientWidth,
+      Math.max(container.clientHeight, 1),
+      langRef.current
+    );
+
     const camera = new THREE.PerspectiveCamera(
-      40,
+      framing.fov,
       container.clientWidth / Math.max(container.clientHeight, 1),
       0.1,
       100
     );
-    camera.position.set(-1.35, 0.15, 4.8);
+    camera.position.set(framing.startX, framing.startY, framing.startZ);
 
     // Three-point + warm/cool lighting rig
     const hemiLight = new THREE.HemisphereLight(0xaec8ff, 0x2a144a, 0.75);
@@ -261,8 +318,11 @@ export function EyeHeroCanvas({
     const scleraTex = createScleraTexture(maxAniso);
     const irisTex = createIrisTexture(maxAniso);
 
+    const seg = isNarrowViewport ? 32 : 48;
+    const innerSeg = isNarrowViewport ? 28 : 40;
+
     // 1. Sclera Outer Globe (open anterior aperture for pupil entry)
-    const scleraGeo = new THREE.SphereGeometry(1.3, 48, 48, 0, Math.PI * 2, 0.36, Math.PI - 0.36);
+    const scleraGeo = new THREE.SphereGeometry(1.3, seg, seg, 0, Math.PI * 2, 0.36, Math.PI - 0.36);
     scleraGeo.rotateX(Math.PI / 2);
     const scleraMat = new THREE.MeshStandardMaterial({
       map: scleraTex,
@@ -273,7 +333,7 @@ export function EyeHeroCanvas({
     eyeGroup.add(new THREE.Mesh(scleraGeo, scleraMat));
 
     // 2. Choroid Inner Shell
-    const choroidGeo = new THREE.SphereGeometry(1.23, 40, 40, 0, Math.PI * 2, 0.42, Math.PI - 0.42);
+    const choroidGeo = new THREE.SphereGeometry(1.23, innerSeg, innerSeg, 0, Math.PI * 2, 0.42, Math.PI - 0.42);
     choroidGeo.rotateX(Math.PI / 2);
     const choroidMat = new THREE.MeshStandardMaterial({
       color: 0x3b1822,
@@ -284,7 +344,7 @@ export function EyeHeroCanvas({
     eyeGroup.add(new THREE.Mesh(choroidGeo, choroidMat));
 
     // 3. Retina Inner Neural Layer
-    const retinaGeo = new THREE.SphereGeometry(1.18, 40, 40, 0, Math.PI * 2, 0.48, Math.PI - 0.48);
+    const retinaGeo = new THREE.SphereGeometry(1.18, innerSeg, innerSeg, 0, Math.PI * 2, 0.48, Math.PI - 0.48);
     retinaGeo.rotateX(Math.PI / 2);
     const retinaMat = new THREE.MeshStandardMaterial({
       color: 0x9e4234,
@@ -295,7 +355,7 @@ export function EyeHeroCanvas({
     eyeGroup.add(new THREE.Mesh(retinaGeo, retinaMat));
 
     // 4. Iris Ring
-    const irisGeo = new THREE.RingGeometry(0.19, 0.56, 64);
+    const irisGeo = new THREE.RingGeometry(0.19, 0.56, isNarrowViewport ? 48 : 64);
     const irisMat = new THREE.MeshStandardMaterial({
       map: irisTex,
       roughness: 0.45,
@@ -307,7 +367,7 @@ export function EyeHeroCanvas({
     eyeGroup.add(irisMesh);
 
     // 5. Cornea Dome
-    const corneaGeo = new THREE.SphereGeometry(0.62, 40, 32, 0, Math.PI * 2, 0, 1.05);
+    const corneaGeo = new THREE.SphereGeometry(0.62, innerSeg, 28, 0, Math.PI * 2, 0, 1.05);
     corneaGeo.rotateX(Math.PI / 2);
     const corneaMat = new THREE.MeshPhysicalMaterial({
       color: 0xdbeafe,
@@ -325,7 +385,7 @@ export function EyeHeroCanvas({
     eyeGroup.add(corneaMesh);
 
     // 6. Crystalline Lens
-    const lensGeo = new THREE.SphereGeometry(0.34, 32, 24);
+    const lensGeo = new THREE.SphereGeometry(0.34, 28, 22);
     lensGeo.scale(1, 1, 0.48);
     const lensMat = new THREE.MeshPhysicalMaterial({
       color: 0xfef3c7,
@@ -340,7 +400,7 @@ export function EyeHeroCanvas({
     eyeGroup.add(lensMesh);
 
     // 7. Optic Nerve Stalk
-    const nerveGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.9, 24);
+    const nerveGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.9, 20);
     nerveGeo.rotateX(Math.PI / 2);
     const nerveMat = new THREE.MeshStandardMaterial({
       color: 0xd9c2a3,
@@ -356,7 +416,7 @@ export function EyeHeroCanvas({
     const labelNodes: HTMLDivElement[] = ANATOMICAL_STRUCTURES.map((st) => {
       const el = document.createElement('div');
       el.className =
-        'absolute px-gutter-sm py-1 rounded-full bg-midnight-purple/95 border border-lavender-soft/40 text-dark-on-surface font-label text-label-sm transition-opacity duration-state-change opacity-0 whitespace-nowrap';
+        'absolute px-2 sm:px-gutter-sm py-0.5 sm:py-1 rounded-full bg-midnight-purple/95 border border-lavender-soft/45 text-dark-on-surface font-label text-[11px] sm:text-label-sm transition-opacity duration-state-change opacity-0 whitespace-nowrap shadow-md';
       el.textContent = langRef.current === 'ar' ? st.ar : st.en;
       labelsLayer.appendChild(el);
       return el;
@@ -377,18 +437,25 @@ export function EyeHeroCanvas({
       if (p < 0.25) {
         const t = p / 0.25;
         camera.position.set(
-          THREE.MathUtils.lerp(-1.35, 0, t),
-          THREE.MathUtils.lerp(0.15, 0, t),
-          THREE.MathUtils.lerp(4.8, 2.3, t)
+          THREE.MathUtils.lerp(framing.startX, 0, t),
+          THREE.MathUtils.lerp(framing.startY, 0, t),
+          THREE.MathUtils.lerp(framing.startZ, 2.3, t)
         );
         camera.lookAt(0, 0, 0);
-        if (overlay) overlay.style.opacity = String(Math.max(0, 1 - t * 1.6));
+        if (overlay) {
+          const op = Math.max(0, 1 - t * 1.6);
+          overlay.style.opacity = String(op);
+          overlay.style.pointerEvents = op <= 0.05 ? 'none' : '';
+        }
         setPhaseIndex(1);
       } else if (p < 0.55) {
         const t = (p - 0.25) / 0.3;
         camera.position.set(0, 0, THREE.MathUtils.lerp(2.3, 0.2, t));
         camera.lookAt(0, 0, -1.2);
-        if (overlay) overlay.style.opacity = '0';
+        if (overlay) {
+          overlay.style.opacity = '0';
+          overlay.style.pointerEvents = 'none';
+        }
         setPhaseIndex(2);
       } else if (p < 0.8) {
         const t = (p - 0.55) / 0.25;
@@ -398,13 +465,19 @@ export function EyeHeroCanvas({
           THREE.MathUtils.lerp(0.2, -0.35, t)
         );
         camera.lookAt(0, 0, -1.2);
-        if (overlay) overlay.style.opacity = '0';
+        if (overlay) {
+          overlay.style.opacity = '0';
+          overlay.style.pointerEvents = 'none';
+        }
         setPhaseIndex(3);
       } else {
         const t = (p - 0.8) / 0.2;
-        camera.position.set(0, 0, THREE.MathUtils.lerp(-0.35, 4.4, t));
+        camera.position.set(0, 0, THREE.MathUtils.lerp(-0.35, framing.exitZ, t));
         camera.lookAt(0, 0, 0);
-        if (overlay) overlay.style.opacity = '0';
+        if (overlay) {
+          overlay.style.opacity = '0';
+          overlay.style.pointerEvents = 'none';
+        }
         setPhaseIndex(4);
       }
 
@@ -429,6 +502,7 @@ export function EyeHeroCanvas({
         start: 'top top',
         end: 'bottom bottom',
         scrub: 1.1,
+        invalidateOnRefresh: true,
       },
       onUpdate: () => updateJourney(proxy.p),
     });
@@ -445,10 +519,16 @@ export function EyeHeroCanvas({
       if (!container) return;
       const w = container.clientWidth;
       const h = Math.max(container.clientHeight, 1);
+      framing = computeCameraFraming(w, h, langRef.current);
+      camera.fov = framing.fov;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      const nextNarrow = window.innerWidth < 768;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSoftwareGl ? 1 : nextNarrow ? 1.5 : 2));
       renderer.setSize(w, h);
+      updateJourney(journeyProgress);
     };
+    syncFramingRef.current = handleResize;
     window.addEventListener('resize', handleResize);
 
     const updateLeaderLines = () => {
@@ -456,27 +536,75 @@ export function EyeHeroCanvas({
       if (!svg || !container) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
-      let linesHtml = '';
+      const compact = w < 640;
+      const edgePad = compact ? 10 : 28;
+      const minY = compact ? 16 : 36;
+      const maxY = Math.max(minY + 40, h - (compact ? 92 : 96));
+
+      interface PlacedLabel {
+        idx: number;
+        el: HTMLDivElement;
+        ax: number;
+        ay: number;
+        lx: number;
+        ly: number;
+        lw: number;
+        lh: number;
+      }
+
+      const activeLabels: PlacedLabel[] = [];
 
       ANATOMICAL_STRUCTURES.forEach((st, idx) => {
         const el = labelNodes[idx];
-        const active = journeyProgress >= st.minP && journeyProgress <= st.maxP;
+        const active =
+          journeyProgress >= st.minP &&
+          journeyProgress <= st.maxP &&
+          !(journeyProgress < 0.14 && w < 1024);
         if (!active) {
           el.style.opacity = '0';
           return;
         }
         _projVec.copy(st.pos).applyMatrix4(eyeGroup.matrixWorld).project(camera);
-        const x = (_projVec.x * 0.5 + 0.5) * w;
-        const y = (-_projVec.y * 0.5 + 0.5) * h;
-        const offsetX = idx % 2 === 0 ? -110 : 110;
-        const offsetY = (idx - 3.5) * 28;
-        const lx = Math.min(Math.max(x + offsetX, 80), Math.max(w - 160, 80));
-        const ly = Math.min(Math.max(y + offsetY, 80), Math.max(h - 100, 80));
-        el.style.left = `${lx}px`;
-        el.style.top = `${ly}px`;
-        el.style.opacity = '1';
-        linesHtml += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly + 12}" stroke="#B69AE8" stroke-width="1" stroke-opacity="0.75" />`;
-        linesHtml += `<circle cx="${x}" cy="${y}" r="3" fill="#B69AE8" />`;
+        if (_projVec.z > 1) {
+          el.style.opacity = '0';
+          return;
+        }
+        const ax = (_projVec.x * 0.5 + 0.5) * w;
+        const ay = (-_projVec.y * 0.5 + 0.5) * h;
+        const lw = Math.max(el.offsetWidth, compact ? 76 : 96);
+        const lh = Math.max(el.offsetHeight, 26);
+
+        const spreadX = compact ? 52 : w < 1024 ? 84 : 120;
+        const goLeft = idx % 2 === 0;
+        const rawLx = goLeft ? ax - spreadX - lw * 0.5 : ax + spreadX - lw * 0.5;
+        const rawLy = ay + (idx - 3.5) * (compact ? 18 : 26);
+
+        const lx = Math.min(Math.max(rawLx, edgePad), Math.max(edgePad, w - lw - edgePad));
+        const ly = Math.min(Math.max(rawLy, minY), maxY);
+
+        activeLabels.push({ idx, el, ax, ay, lx, ly, lw, lh });
+      });
+
+      // Collision-free vertical separation pass
+      activeLabels.sort((a, b) => a.ly - b.ly);
+      for (let i = 1; i < activeLabels.length; i++) {
+        const prev = activeLabels[i - 1];
+        const curr = activeLabels[i];
+        const horizOverlap = curr.lx < prev.lx + prev.lw + 8 && curr.lx + curr.lw + 8 > prev.lx;
+        if (horizOverlap && curr.ly < prev.ly + prev.lh + 6) {
+          curr.ly = Math.min(maxY, prev.ly + prev.lh + 6);
+        }
+      }
+
+      let linesHtml = '';
+      activeLabels.forEach((item) => {
+        item.el.style.left = `${Math.round(item.lx)}px`;
+        item.el.style.top = `${Math.round(item.ly)}px`;
+        item.el.style.opacity = '1';
+        const anchorToX = item.ax < item.lx ? item.lx : item.ax > item.lx + item.lw ? item.lx + item.lw : item.lx + item.lw / 2;
+        const anchorToY = item.ly + item.lh / 2;
+        linesHtml += `<line x1="${item.ax.toFixed(1)}" y1="${item.ay.toFixed(1)}" x2="${anchorToX.toFixed(1)}" y2="${anchorToY.toFixed(1)}" stroke="#B69AE8" stroke-width="1" stroke-opacity="0.75" />`;
+        linesHtml += `<circle cx="${item.ax.toFixed(1)}" cy="${item.ay.toFixed(1)}" r="3" fill="#B69AE8" />`;
       });
 
       svg.innerHTML = linesHtml;
@@ -522,6 +650,7 @@ export function EyeHeroCanvas({
     tick();
 
     return () => {
+      syncFramingRef.current = null;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.removeEventListener('resize', handleResize);
@@ -565,8 +694,7 @@ export function EyeHeroCanvas({
     <section
       ref={trackRef}
       id="cinematic-eye-track"
-      className="relative z-10"
-      style={{ minHeight: '2600px' }}
+      className="relative z-10 min-h-[1850px] sm:min-h-[2150px] lg:min-h-[2600px]"
     >
       <div
         ref={trackBgRef}
@@ -574,7 +702,7 @@ export function EyeHeroCanvas({
         className="absolute inset-0 bg-dark-surface-dim pointer-events-none"
         aria-hidden="true"
       />
-      <div className="sticky top-20 h-[calc(100vh-5rem)] w-full overflow-hidden">
+      <div className="sticky top-16 sm:top-20 h-[calc(100dvh-4rem)] sm:h-[calc(100dvh-5rem)] w-full overflow-hidden">
         {/* Fullscreen WebGL Canvas */}
         <div
           ref={canvasContainerRef}
@@ -602,53 +730,53 @@ export function EyeHeroCanvas({
         <div
           ref={overlayRef}
           id="hero-editorial-overlay"
-          className="relative z-30 max-w-7xl mx-auto h-full px-gutter-md md:px-gutter-lg flex items-center pointer-events-none transition-opacity duration-150"
+          className="relative z-30 max-w-7xl 2xl:max-w-[1440px] mx-auto h-full px-3 sm:px-gutter-md md:px-gutter-lg pb-14 sm:pb-16 lg:pb-0 flex items-end lg:items-center pointer-events-none transition-opacity duration-150"
         >
-          <div className="w-full lg:w-1/2 flex flex-col gap-gutter-lg pointer-events-auto bg-dark-surface-dim/85 lg:bg-transparent p-gutter-lg lg:p-0 rounded-2xl">
-            <div className="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full border border-lavender-soft/35 bg-deep-aubergine/80">
-              <span className="w-2 h-2 rounded-full bg-lavender-soft" aria-hidden="true" />
-              <span className="font-label text-label-sm text-lavender-pale">
+          <div className="w-full lg:w-1/2 max-h-[calc(100%-0.75rem)] overflow-y-auto lg:overflow-visible flex flex-col gap-3 sm:gap-gutter-md lg:gap-gutter-lg pointer-events-auto bg-dark-surface-dim/88 border border-lavender-soft/15 lg:border-0 lg:bg-transparent p-4 sm:p-gutter-lg lg:p-0 rounded-2xl shadow-2xl lg:shadow-none">
+            <div className="inline-flex items-center gap-2 self-start px-3 sm:px-gutter-md py-1 sm:py-gutter-xs rounded-full border border-lavender-soft/35 bg-deep-aubergine/80">
+              <span className="w-2 h-2 rounded-full bg-lavender-soft shrink-0" aria-hidden="true" />
+              <span className="font-label text-[11px] sm:text-label-sm text-lavender-pale">
                 {copy.heroBadge}
               </span>
             </div>
 
-            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">
+            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance leading-[1.15]">
               {copy.heroTitle}
             </h1>
 
-            <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+            <p className="font-body text-body-md sm:text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
               {copy.heroDesc}
             </p>
 
-            <div className="flex flex-wrap items-center gap-gutter-md">
+            <div className="flex flex-col xs:flex-row sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-gutter-md">
               <a
                 href="#/appointments"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('/appointments');
                 }}
-                className="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-sm rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shadow-lg shadow-violet-royal/25 whitespace-nowrap"
+                className="inline-flex items-center justify-center min-h-[44px] px-5 sm:px-gutter-xl py-2 sm:py-gutter-sm rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shadow-lg shadow-violet-royal/25 whitespace-nowrap"
               >
                 <span>{common.ctaAppointment}</span>
               </a>
               <button
                 type="button"
                 onClick={onScrollToGallery}
-                className="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-lavender-soft/35 text-lavender-pale bg-deep-aubergine/70 font-label text-label-lg hover:bg-violet-royal/60 hover:border-lavender-soft/70 transition-all duration-300 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-gutter-lg py-2 sm:py-gutter-sm rounded-full border border-lavender-soft/35 text-lavender-pale bg-deep-aubergine/70 font-label text-label-lg hover:bg-violet-royal/60 hover:border-lavender-soft/70 transition-all duration-300 whitespace-nowrap"
               >
                 <span>{copy.ctaExploreGallery}</span>
-                <span className="material-symbols-outlined text-lavender-soft" aria-hidden="true">
+                <span className="material-symbols-outlined text-lavender-soft text-lg" aria-hidden="true">
                   arrow_downward
                 </span>
               </button>
             </div>
 
-            <div className="pt-gutter-md border-t border-violet-royal/25 flex flex-wrap items-center gap-gutter-lg">
+            <div className="pt-2.5 sm:pt-gutter-md border-t border-violet-royal/25 flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-gutter-lg">
               {CLINIC_PHONES.map((phone, idx) => (
                 <a
                   key={phone}
                   href={`tel:${phone}`}
-                  className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant hover:text-lavender-pale tabular-nums"
+                  className="inline-flex items-center gap-1.5 font-label text-label-sm text-dark-on-surface-variant hover:text-lavender-pale tabular-nums min-h-[32px]"
                 >
                   {idx === 0 && (
                     <span className="material-symbols-outlined text-lavender-soft text-base" aria-hidden="true">
@@ -663,16 +791,16 @@ export function EyeHeroCanvas({
         </div>
 
         {/* Journey Phase HUD (Bottom Bar during Scroll) */}
-        <div className="absolute bottom-6 inset-x-0 z-30 max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex items-center justify-between pointer-events-none">
-          <div className="px-gutter-md py-gutter-sm rounded-full bg-deep-aubergine/90 border border-violet-royal/40 pointer-events-auto flex items-center gap-gutter-md">
-            <span className="font-label text-label-sm text-lavender-soft tabular-nums">
-              {`PHASE 0${phaseIndex} / 04`}
+        <div className="absolute bottom-3 sm:bottom-6 inset-x-0 z-30 max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-gutter-md md:px-gutter-lg flex items-center justify-between gap-2 pointer-events-none">
+          <div className="px-3 sm:px-gutter-md py-1.5 sm:py-gutter-sm rounded-full bg-deep-aubergine/92 border border-violet-royal/40 pointer-events-auto flex items-center gap-2 sm:gap-gutter-md max-w-full min-w-0">
+            <span className="font-label text-[11px] sm:text-label-sm text-lavender-soft tabular-nums shrink-0">
+              {`0${phaseIndex} / 04`}
             </span>
-            <span className="font-label text-label-lg text-dark-on-surface">
+            <span className="font-label text-[12px] sm:text-label-lg text-dark-on-surface truncate">
               {phaseLabel}
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-deep-aubergine/90 border border-violet-royal/40">
+          <div className="hidden md:flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-deep-aubergine/90 border border-violet-royal/40 shrink-0">
             <span className="material-symbols-outlined text-lavender-soft text-base" aria-hidden="true">
               mouse
             </span>
@@ -686,9 +814,16 @@ export function EyeHeroCanvas({
         {webglUnavailable && (
           <div
             id="webgl-fallback"
-            className="absolute inset-0 z-25 bg-dark-surface flex items-center justify-center p-gutter-xl"
+            className="absolute inset-0 z-25 bg-dark-surface flex items-center justify-center p-4 sm:p-gutter-xl"
           >
-            <div className="max-w-2xl seamless-panel rounded-3xl p-gutter-xl text-center flex flex-col gap-gutter-md">
+            <img
+              src={CLINIC_IMAGES.videoPoster}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+            />
+            <div className="relative max-w-2xl seamless-panel rounded-3xl p-6 sm:p-gutter-xl text-center flex flex-col gap-gutter-md">
               <h2 className="font-headline text-headline-lg-mobile text-lavender-pale">
                 {copy.fallbackTitle}
               </h2>

@@ -40,10 +40,10 @@ const FAQS = [
 ] as const;
 
 const FAQ_CURVES = [
-  'rounded-[24px_48px_20px_40px/36px_20px_44px_24px]',
-  'rounded-[44px_20px_36px_24px/24px_40px_20px_36px]',
-  'rounded-[20px_40px_48px_24px/40px_24px_28px_44px]',
-  'rounded-[40px_24px_20px_48px/24px_44px_40px_20px]',
+  'rounded-[20px_38px_18px_32px/30px_18px_34px_20px] sm:rounded-[24px_48px_20px_40px/36px_20px_44px_24px]',
+  'rounded-[36px_18px_30px_20px/20px_32px_18px_30px] sm:rounded-[44px_20px_36px_24px/24px_40px_20px_36px]',
+  'rounded-[18px_34px_38px_20px/32px_20px_22px_36px] sm:rounded-[20px_40px_48px_24px/40px_24px_28px_44px]',
+  'rounded-[34px_20px_18px_38px/20px_36px_32px_18px] sm:rounded-[40px_24px_20px_48px/24px_44px_40px_20px]',
 ] as const;
 
 export function FaqPage() {
@@ -53,7 +53,7 @@ export function FaqPage() {
 
   return (
     <main className="min-h-screen py-section bg-dark-surface">
-      <div className="max-w-4xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-12">
+      <div className="max-w-4xl 2xl:max-w-5xl mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-12">
         <header className="flex flex-col gap-gutter-md">
           <span className="font-label text-label-sm text-lavender-soft">
             {copy.eyebrow}
@@ -63,7 +63,7 @@ export function FaqPage() {
           </h1>
         </header>
 
-        <div className="flex flex-col gap-gutter-md">
+        <div className="flex flex-col gap-3 sm:gap-gutter-md">
           {FAQS.map((f, i) => {
             const isOpen = openIndex === i;
             return (
@@ -76,7 +76,7 @@ export function FaqPage() {
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${i}`}
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full text-start px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-md font-title text-title-lg text-dark-on-surface hover:text-lavender-pale transition-colors"
+                  className="w-full min-h-[56px] text-start px-5 sm:px-gutter-xl py-4 sm:py-gutter-lg flex items-center justify-between gap-gutter-md font-title text-[17px] sm:text-title-lg text-dark-on-surface hover:text-lavender-pale transition-colors"
                 >
                   <span>{lang === 'ar' ? f.arQ : f.enQ}</span>
                   <span
@@ -91,7 +91,7 @@ export function FaqPage() {
                 {isOpen && (
                   <div
                     id={`faq-panel-${i}`}
-                    className="px-gutter-xl pb-gutter-lg font-body text-body-md text-dark-on-surface-variant border-t border-violet-royal/25 pt-gutter-md"
+                    className="px-5 sm:px-gutter-xl pb-5 sm:pb-gutter-lg font-body text-body-md text-dark-on-surface-variant border-t border-violet-royal/25 pt-3 sm:pt-gutter-md max-w-prose"
                   >
                     {lang === 'ar' ? f.arA : f.enA}
                   </div>

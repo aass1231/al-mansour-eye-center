@@ -53,6 +53,7 @@ export function Layout({
 
   const handleNavClick = (e: React.MouseEvent, route: PageRoute) => {
     e.preventDefault();
+    setMobileMenuOpen(false);
     onNavigate(route);
   };
 
@@ -67,28 +68,31 @@ export function Layout({
 
       {/* Global Header */}
       <header className="sticky top-0 z-40 bg-dark-surface-dim/85 backdrop-blur-md border-b border-dark-outline-variant">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-gutter-md md:px-gutter-lg h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-gutter-md">
           <a
             href="#/"
             onClick={(e) => handleNavClick(e, '/')}
-            className="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-electric rounded"
+            className="flex items-center gap-2 sm:gap-gutter-sm min-w-0 shrink focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-electric rounded"
           >
             <SeamlessImage
               src={CLINIC_IMAGES.logo}
-              className="w-11 h-11 object-contain shrink-0"
+              className="w-9 h-9 sm:w-11 sm:h-11 object-contain shrink-0"
               fallbackIcon="visibility"
             />
-            <div className="flex flex-col">
-              <span className="font-label text-label-lg text-dark-on-surface leading-tight whitespace-nowrap">
+            <div className="flex flex-col min-w-0">
+              <span className="font-label text-[13px] sm:text-label-lg text-dark-on-surface leading-tight truncate max-w-[126px] xs:max-w-[170px] sm:max-w-none">
                 {common.brandName}
               </span>
-              <span className="font-label text-label-sm text-lavender-soft tracking-wider whitespace-nowrap">
+              <span className="font-label text-[10px] sm:text-label-sm text-lavender-soft tracking-wide sm:tracking-wider truncate max-w-[126px] xs:max-w-[170px] sm:max-w-[230px] lg:max-w-[185px] xl:max-w-none">
                 {common.brandSub}
               </span>
             </div>
           </a>
 
-          <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-gutter-lg">
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden lg:flex items-center gap-3.5 xl:gap-gutter-lg"
+          >
             {navLinks.map((item) => {
               const isActive = currentRoute === item.route;
               return (
@@ -96,7 +100,7 @@ export function Layout({
                   key={item.route}
                   href={`#${item.route}`}
                   onClick={(e) => handleNavClick(e, item.route)}
-                  className={`font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ${
+                  className={`font-label text-[13px] xl:text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ${
                     isActive
                       ? 'text-lavender-pale border-b-2 border-violet-electric py-1'
                       : 'text-dark-on-surface-variant hover:text-dark-on-surface'
@@ -108,12 +112,12 @@ export function Layout({
             })}
           </nav>
 
-          <div className="flex items-center gap-gutter-sm shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-gutter-sm shrink-0">
             <button
               id="lang-toggle"
               type="button"
               onClick={toggleLang}
-              className="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-label-lg hover:border-lavender-soft/60 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-electric whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-gutter-md rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-[12px] sm:text-label-lg hover:border-lavender-soft/60 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-electric whitespace-nowrap shrink-0"
             >
               <span>{lang === 'ar' ? 'English' : 'العربية'}</span>
             </button>
@@ -122,7 +126,7 @@ export function Layout({
               <a
                 href="#/appointments"
                 onClick={(e) => handleNavClick(e, '/appointments')}
-                className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shadow-lg shadow-violet-royal/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-electric whitespace-nowrap shrink-0"
+                className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-gutter-md xl:px-gutter-lg rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-[13px] xl:text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shadow-lg shadow-violet-royal/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-electric whitespace-nowrap shrink-0"
               >
                 <span>{common.ctaAppointment}</span>
               </a>
@@ -134,7 +138,7 @@ export function Layout({
               aria-label="Toggle Menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-lavender-soft/60"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-lavender-soft/60 shrink-0"
             >
               <span className="material-symbols-outlined">
                 {mobileMenuOpen ? 'close' : 'menu'}
@@ -143,10 +147,10 @@ export function Layout({
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile & Tablet Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-lg py-gutter-lg">
-            <nav className="flex flex-col gap-gutter-md">
+          <div className="lg:hidden bg-dark-surface-container-low/98 border-t border-dark-outline-variant px-4 sm:px-gutter-lg py-gutter-md max-h-[calc(100dvh-4rem)] overflow-y-auto">
+            <nav aria-label="Mobile Navigation" className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-x-gutter-lg sm:gap-y-2">
               {[
                 ...navLinks,
                 { route: '/patient-guide' as PageRoute, label: common.navGuide },
@@ -156,21 +160,37 @@ export function Layout({
                   key={item.route}
                   href={`#${item.route}`}
                   onClick={(e) => handleNavClick(e, item.route)}
-                  className={`font-label text-label-lg py-2 ${
-                    currentRoute === item.route ? 'text-lavender-pale' : 'text-dark-on-surface'
+                  className={`font-label text-label-lg min-h-[44px] px-3 rounded-xl flex items-center transition-colors ${
+                    currentRoute === item.route
+                      ? 'text-lavender-pale bg-violet-royal/30'
+                      : 'text-dark-on-surface hover:bg-dark-surface-container'
                   }`}
                 >
                   {item.label}
                 </a>
               ))}
+            </nav>
+            <div className="mt-3 pt-3 border-t border-dark-outline-variant/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <a
                 href="#/appointments"
                 onClick={(e) => handleNavClick(e, '/appointments')}
-                className="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg mt-2"
+                className="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg whitespace-nowrap"
               >
                 {common.ctaAppointment}
               </a>
-            </nav>
+              <div className="flex flex-wrap items-center gap-3 px-1">
+                {CLINIC_PHONES.slice(0, 2).map((phone) => (
+                  <a
+                    key={phone}
+                    href={`tel:${phone}`}
+                    dir="ltr"
+                    className="font-label text-label-sm text-lavender-soft hover:text-lavender-pale tabular-nums min-h-[36px] inline-flex items-center"
+                  >
+                    {phone}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </header>
@@ -183,7 +203,7 @@ export function Layout({
       {!noFooter && (
         fullFooter ? (
           <footer className="relative z-10 bg-dark-surface-dim border-t border-dark-outline-variant py-section">
-            <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
+            <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-gutter-xl">
               <div className="flex flex-col gap-gutter-md">
                 <div className="flex items-center gap-gutter-sm">
                   <SeamlessImage
@@ -203,7 +223,7 @@ export function Layout({
                     href={CLINIC_SOCIALS.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline"
+                    className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline min-h-[40px] inline-flex items-center"
                   >
                     Instagram
                   </a>
@@ -211,83 +231,83 @@ export function Layout({
                     href={CLINIC_SOCIALS.facebook}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline"
+                    className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline min-h-[40px] inline-flex items-center"
                   >
                     Facebook
                   </a>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-gutter-sm">
-                <span className="font-label text-label-sm text-lavender-soft">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm text-lavender-soft mb-1">
                   {common.footerPages}
                 </span>
                 <a
                   href="#/about"
                   onClick={(e) => handleNavClick(e, '/about')}
-                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface"
+                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface py-1"
                 >
                   {common.navAbout}
                 </a>
                 <a
                   href="#/services"
                   onClick={(e) => handleNavClick(e, '/services')}
-                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface"
+                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface py-1"
                 >
                   {common.navServices}
                 </a>
                 <a
                   href="#/surgeries"
                   onClick={(e) => handleNavClick(e, '/surgeries')}
-                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface"
+                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface py-1"
                 >
                   {common.navSurgeries}
                 </a>
                 <a
                   href="#/technology"
                   onClick={(e) => handleNavClick(e, '/technology')}
-                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface"
+                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface py-1"
                 >
                   {common.navTech}
                 </a>
               </div>
 
-              <div className="flex flex-col gap-gutter-sm">
-                <span className="font-label text-label-sm text-lavender-soft">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm text-lavender-soft mb-1">
                   {common.footerPatient}
                 </span>
                 <a
                   href="#/doctors"
                   onClick={(e) => handleNavClick(e, '/doctors')}
-                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface"
+                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface py-1"
                 >
                   {common.navDoctors}
                 </a>
                 <a
                   href="#/patient-guide"
                   onClick={(e) => handleNavClick(e, '/patient-guide')}
-                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface"
+                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface py-1"
                 >
                   {common.navGuide}
                 </a>
                 <a
                   href="#/faq"
                   onClick={(e) => handleNavClick(e, '/faq')}
-                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface"
+                  className="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface py-1"
                 >
                   {common.navFaq}
                 </a>
                 <a
                   href="#/appointments"
                   onClick={(e) => handleNavClick(e, '/appointments')}
-                  className="font-body text-body-md text-lavender-soft hover:text-lavender-pale hover:underline"
+                  className="font-body text-body-md text-lavender-soft hover:text-lavender-pale hover:underline py-1"
                 >
                   {common.ctaAppointment}
                 </a>
               </div>
 
-              <div className="flex flex-col gap-gutter-sm">
-                <span className="font-label text-label-sm text-lavender-soft">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm text-lavender-soft mb-1">
                   {common.footerPhones}
                 </span>
                 {CLINIC_PHONES.map((phone) => (
@@ -295,7 +315,7 @@ export function Layout({
                     key={phone}
                     href={`tel:${phone}`}
                     dir="ltr"
-                    className="font-label text-label-lg text-dark-on-surface hover:text-lavender-pale tabular-nums self-start"
+                    className="font-label text-label-lg text-dark-on-surface hover:text-lavender-pale tabular-nums self-start py-1"
                   >
                     {phone}
                   </a>
@@ -308,7 +328,7 @@ export function Layout({
           </footer>
         ) : (
           <footer className="relative z-10 bg-dark-surface-dim/90 border-t border-dark-outline-variant py-section">
-            <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+            <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
               <div className="flex items-center gap-gutter-sm">
                 <SeamlessImage
                   src={CLINIC_IMAGES.logo}
@@ -324,13 +344,13 @@ export function Layout({
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-gutter-lg">
+              <div className="flex flex-wrap gap-4 sm:gap-gutter-lg">
                 {CLINIC_PHONES.map((phone) => (
                   <a
                     key={phone}
                     href={`tel:${phone}`}
                     dir="ltr"
-                    className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale tabular-nums"
+                    className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale tabular-nums min-h-[40px] inline-flex items-center"
                   >
                     {phone}
                   </a>

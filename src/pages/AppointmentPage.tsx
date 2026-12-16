@@ -126,16 +126,16 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
 
   return (
     <main className="min-h-screen py-section bg-dark-surface">
-      <div className="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
-        <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
+      <div className="max-w-5xl 2xl:max-w-6xl mx-auto px-4 sm:px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-gutter-xl">
+        <div className="lg:col-span-7 flex flex-col gap-gutter-lg min-w-0">
           <header className="flex flex-col gap-gutter-sm">
             <span className="font-label text-label-sm text-lavender-soft">
               {copy.eyebrow}
             </span>
-            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface">
+            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">
               {copy.pageTitle}
             </h1>
-            <p className="font-body text-body-md text-dark-on-surface-variant">
+            <p className="font-body text-body-md text-dark-on-surface-variant max-w-prose">
               {copy.pageNotice}
             </p>
           </header>
@@ -143,7 +143,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
           <form
             noValidate
             onSubmit={handleSubmit}
-            className="seamless-panel rounded-[28px_64px_24px_52px/48px_24px_56px_28px] p-gutter-xl md:p-10 flex flex-col gap-gutter-md"
+            className="seamless-panel rounded-[22px_44px_20px_38px/36px_20px_42px_22px] sm:rounded-[28px_64px_24px_52px/48px_24px_56px_28px] p-5 sm:p-gutter-xl md:p-10 flex flex-col gap-gutter-md"
           >
             <input
               type="text"
@@ -169,7 +169,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
                 maxLength={100}
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
-                className="min-h-[44px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
+                className="w-full min-h-[48px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-base text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
               />
             </label>
 
@@ -187,7 +187,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
                 dir="ltr"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="min-h-[44px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
+                className="w-full min-h-[48px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-base text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
               />
             </label>
 
@@ -201,7 +201,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
                 required
                 value={serviceCategory}
                 onChange={(e) => setServiceCategory(e.target.value)}
-                className="min-h-[44px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
+                className="w-full max-w-full min-h-[48px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-base text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none truncate"
               >
                 {SERVICE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -212,7 +212,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-              <label className="flex flex-col gap-gutter-xs">
+              <label className="flex flex-col gap-gutter-xs min-w-0">
                 <span className="font-label text-label-lg text-dark-on-surface">
                   {copy.lblDate}
                 </span>
@@ -223,10 +223,10 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
                   required
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
-                  className="min-h-[44px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
+                  className="w-full min-w-0 min-h-[48px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-base text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
                 />
               </label>
-              <label className="flex flex-col gap-gutter-xs">
+              <label className="flex flex-col gap-gutter-xs min-w-0">
                 <span className="font-label text-label-lg text-dark-on-surface">
                   {copy.lblTime}
                 </span>
@@ -236,7 +236,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
                   required
                   value={preferredTime}
                   onChange={(e) => setPreferredTime(e.target.value)}
-                  className="min-h-[44px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
+                  className="w-full min-w-0 min-h-[48px] rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-base text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
                 >
                   <option value="morning">صباحاً / Morning</option>
                   <option value="afternoon">ظهراً / Afternoon</option>
@@ -256,7 +256,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
                 maxLength={500}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="rounded-2xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-body-md text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
+                className="w-full rounded-2xl bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm text-base text-dark-on-surface focus:border-violet-electric focus:ring-1 focus:ring-violet-electric outline-none"
               />
             </label>
 
@@ -278,15 +278,15 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
               id="submit-btn"
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center min-h-[44px] px-gutter-xl rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shadow-lg shadow-violet-royal/25 disabled:opacity-60"
+              className="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-full bg-gradient-to-r from-violet-royal via-violet-electric to-violet-electric text-white font-label text-label-lg hover:from-violet-electric hover:to-lavender-soft hover:text-midnight-purple transition-all duration-300 shadow-lg shadow-violet-royal/25 disabled:opacity-60"
             >
               {submitting ? copy.btnSubmitting : copy.btnSubmit}
             </button>
           </form>
         </div>
 
-        <aside className="lg:col-span-5 flex flex-col gap-gutter-lg">
-          <div className="seamless-panel rounded-[52px_24px_44px_24px/24px_48px_24px_44px] p-gutter-xl md:p-10 flex flex-col gap-gutter-md">
+        <aside className="lg:col-span-5 flex flex-col gap-gutter-lg min-w-0">
+          <div className="seamless-panel rounded-[38px_20px_34px_22px/20px_36px_20px_34px] sm:rounded-[52px_24px_44px_24px/24px_48px_24px_44px] p-5 sm:p-gutter-xl md:p-10 flex flex-col gap-3 sm:gap-gutter-md">
             <span className="font-label text-label-sm text-lavender-soft">
               {copy.directCallLabel}
             </span>
@@ -295,7 +295,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
                 key={phone}
                 href={`tel:${phone}`}
                 dir="ltr"
-                className="font-title text-title-lg text-dark-on-surface hover:text-lavender-pale tabular-nums self-start"
+                className="font-title text-title-lg text-dark-on-surface hover:text-lavender-pale tabular-nums self-start min-h-[40px] inline-flex items-center"
               >
                 {phone}
               </a>

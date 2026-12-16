@@ -33,8 +33,8 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
     <>
       <CinematicBackdrop opacity={1} />
       <main className="relative z-10 min-h-screen py-section">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-12">
-          <header className="seamless-panel max-w-3xl flex flex-col gap-gutter-md rounded-[28px_64px_24px_52px/48px_24px_56px_28px] p-gutter-xl md:-mx-gutter-lg">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-12">
+          <header className="seamless-panel max-w-3xl flex flex-col gap-gutter-md rounded-[22px_48px_20px_40px/36px_20px_44px_22px] sm:rounded-[28px_64px_24px_52px/48px_24px_56px_28px] p-5 sm:p-gutter-xl md:p-10 xl:-mx-gutter-lg">
             <span className="font-label text-label-sm text-lavender-pale">
               {copy.eyebrow}
             </span>
@@ -43,8 +43,8 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
             </h1>
           </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
-            <article className="seamless-panel rounded-[24px_56px_22px_48px/44px_22px_52px_24px] p-gutter-xl flex flex-col gap-gutter-md">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-gutter-lg">
+            <article className="seamless-panel rounded-[20px_42px_18px_36px/34px_18px_40px_20px] sm:rounded-[24px_56px_22px_48px/44px_22px_52px_24px] p-5 sm:p-gutter-xl flex flex-col gap-3 sm:gap-gutter-md">
               <span className="font-label text-label-sm text-lavender-soft">
                 {copy.phonesLabel}
               </span>
@@ -53,14 +53,14 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                   key={phone}
                   href={`tel:${phone}`}
                   dir="ltr"
-                  className="font-title text-title-lg text-dark-on-surface hover:text-lavender-pale tabular-nums self-start"
+                  className="font-title text-title-lg text-dark-on-surface hover:text-lavender-pale tabular-nums self-start min-h-[40px] inline-flex items-center"
                 >
                   {phone}
                 </a>
               ))}
             </article>
 
-            <article className="seamless-panel rounded-[52px_22px_44px_24px/24px_48px_22px_44px] p-gutter-xl flex flex-col gap-gutter-md">
+            <article className="seamless-panel rounded-[38px_18px_34px_20px/20px_36px_18px_34px] sm:rounded-[52px_22px_44px_24px/24px_48px_22px_44px] p-5 sm:p-gutter-xl flex flex-col gap-3 sm:gap-gutter-md">
               <span className="font-label text-label-sm text-lavender-soft">
                 {copy.addressLabel}
               </span>
@@ -72,7 +72,7 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
               </p>
             </article>
 
-            <article className="seamless-panel rounded-[22px_48px_56px_24px/48px_24px_26px_52px] p-gutter-xl flex flex-col gap-gutter-md">
+            <article className="md:col-span-2 lg:col-span-1 seamless-panel rounded-[18px_36px_42px_20px/36px_20px_22px_38px] sm:rounded-[22px_48px_56px_24px/48px_24px_26px_52px] p-5 sm:p-gutter-xl flex flex-col gap-3 sm:gap-gutter-md">
               <span className="font-label text-label-sm text-lavender-pale">
                 {copy.socialLabel}
               </span>
@@ -80,7 +80,7 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                 href={CLINIC_SOCIALS.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline"
+                className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline min-h-[40px] inline-flex items-center self-start"
               >
                 Instagram · @al_mansoureyes
               </a>
@@ -88,7 +88,7 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                 href={CLINIC_SOCIALS.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline"
+                className="font-label text-label-lg text-lavender-soft hover:text-lavender-pale hover:underline min-h-[40px] inline-flex items-center self-start"
               >
                 Facebook Official Page
               </a>

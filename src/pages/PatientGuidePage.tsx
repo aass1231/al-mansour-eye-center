@@ -38,7 +38,7 @@ export function PatientGuidePage() {
 
   return (
     <main className="min-h-screen py-section bg-dark-surface">
-      <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-12">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-12">
         <header className="max-w-3xl flex flex-col gap-gutter-md">
           <span className="font-label text-label-sm text-lavender-soft">
             {copy.eyebrow}
@@ -46,13 +46,13 @@ export function PatientGuidePage() {
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">
             {copy.pageTitle}
           </h1>
-          <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty">
+          <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
             {copy.pageIntro}
           </p>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <article className="lg:col-span-7 seamless-panel group relative overflow-hidden rounded-[28px_64px_24px_56px/52px_24px_60px_28px] md:rounded-[38px_92px_32px_72px/68px_32px_80px_36px] min-h-[280px] flex flex-col justify-end p-gutter-xl md:p-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+          <article className="md:col-span-1 lg:col-span-7 seamless-panel group relative overflow-hidden rounded-[22px_42px_20px_38px/38px_20px_42px_22px] sm:rounded-[28px_64px_24px_56px/52px_24px_60px_28px] md:rounded-[38px_92px_32px_72px/68px_32px_80px_36px] min-h-[240px] sm:min-h-[260px] lg:min-h-[280px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-8 lg:p-10">
             <SeamlessImage
               src={CLINIC_IMAGES.clinicArchitecture}
               className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-50 transition-transform duration-700 ease-out group-hover:scale-105"
@@ -62,7 +62,7 @@ export function PatientGuidePage() {
               <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                 01 · BEFORE YOUR VISIT
               </span>
-              <h2 className="font-display text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
                 {copy.g1Title}
               </h2>
               <p className="font-body text-body-md text-dark-on-surface-variant">
@@ -71,7 +71,7 @@ export function PatientGuidePage() {
             </div>
           </article>
 
-          <article className="lg:col-span-5 seamless-panel group relative overflow-hidden rounded-[56px_24px_48px_28px/28px_52px_24px_48px] md:rounded-[84px_32px_68px_36px/36px_76px_32px_68px] min-h-[280px] flex flex-col justify-end p-gutter-xl md:p-10">
+          <article className="md:col-span-1 lg:col-span-5 seamless-panel group relative overflow-hidden rounded-[40px_20px_36px_22px/22px_38px_20px_36px] sm:rounded-[56px_24px_48px_28px/28px_52px_24px_48px] md:rounded-[84px_32px_68px_36px/36px_76px_32px_68px] min-h-[240px] sm:min-h-[260px] lg:min-h-[280px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-8 lg:p-10">
             <SeamlessImage
               src={CLINIC_IMAGES.eyeExam}
               className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-50 transition-transform duration-700 ease-out group-hover:scale-105"
@@ -81,7 +81,7 @@ export function PatientGuidePage() {
               <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                 02 · DURING EXAMINATION
               </span>
-              <h2 className="font-display text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
                 {copy.g2Title}
               </h2>
               <p className="font-body text-body-md text-dark-on-surface-variant">
@@ -90,7 +90,7 @@ export function PatientGuidePage() {
             </div>
           </article>
 
-          <article className="lg:col-span-5 seamless-panel group relative overflow-hidden rounded-[24px_52px_60px_28px/52px_28px_32px_56px] md:rounded-[32px_72px_88px_36px/76px_36px_40px_84px] min-h-[280px] flex flex-col justify-end p-gutter-xl md:p-10">
+          <article className="md:col-span-1 lg:col-span-5 seamless-panel group relative overflow-hidden rounded-[20px_38px_42px_22px/38px_22px_24px_40px] sm:rounded-[24px_52px_60px_28px/52px_28px_32px_56px] md:rounded-[32px_72px_88px_36px/76px_36px_40px_84px] min-h-[240px] sm:min-h-[260px] lg:min-h-[280px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-8 lg:p-10">
             <SeamlessImage
               src={CLINIC_IMAGES.technologyOptics}
               className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-50 transition-transform duration-700 ease-out group-hover:scale-105"
@@ -100,7 +100,7 @@ export function PatientGuidePage() {
               <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                 03 · SURGICAL EVALUATION
               </span>
-              <h2 className="font-display text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
                 {copy.g3Title}
               </h2>
               <p className="font-body text-body-md text-dark-on-surface-variant">
@@ -109,7 +109,7 @@ export function PatientGuidePage() {
             </div>
           </article>
 
-          <article className="lg:col-span-7 seamless-panel group relative overflow-hidden rounded-[56px_28px_24px_64px/28px_52px_56px_24px] md:rounded-[84px_36px_32px_92px/36px_72px_80px_32px] min-h-[280px] flex flex-col justify-end p-gutter-xl md:p-10">
+          <article className="md:col-span-1 lg:col-span-7 seamless-panel group relative overflow-hidden rounded-[40px_22px_20px_44px/22px_38px_40px_20px] sm:rounded-[56px_28px_24px_64px/28px_52px_56px_24px] md:rounded-[84px_36px_32px_92px/36px_72px_80px_32px] min-h-[240px] sm:min-h-[260px] lg:min-h-[280px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-8 lg:p-10">
             <SeamlessImage
               src={CLINIC_IMAGES.dryEye}
               className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-45 transition-transform duration-700 ease-out group-hover:scale-105"
@@ -119,7 +119,7 @@ export function PatientGuidePage() {
               <span className="font-label text-label-sm text-lavender-soft tracking-widest">
                 04 · APPOINTMENT PROCESS
               </span>
-              <h2 className="font-display text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-md text-dark-on-surface transition-transform duration-500 group-hover:-translate-y-0.5">
                 {copy.g4Title}
               </h2>
               <p className="font-body text-body-md text-dark-on-surface-variant">
