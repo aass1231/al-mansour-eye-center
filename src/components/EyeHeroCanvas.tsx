@@ -821,7 +821,9 @@ export function EyeHeroCanvas({
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+              loading="eager"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none"
             />
             <div className="relative max-w-2xl seamless-panel rounded-3xl p-6 sm:p-gutter-xl text-center flex flex-col gap-gutter-md">
               <h2 className="font-headline text-headline-lg-mobile text-lavender-pale">

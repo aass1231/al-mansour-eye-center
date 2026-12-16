@@ -74,6 +74,7 @@ export function SurgeriesPage({ onNavigate }: SurgeriesPageProps) {
             <article className="md:col-span-2 lg:col-span-12 seamless-panel group relative overflow-hidden rounded-[22px_44px_20px_40px/38px_20px_44px_22px] sm:rounded-[28px_64px_24px_56px/52px_24px_60px_28px] md:rounded-[38px_92px_32px_72px/68px_32px_80px_36px] min-h-[260px] sm:min-h-[300px] lg:min-h-[340px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-12">
               <SeamlessImage
                 src={CLINIC_IMAGES.cataract}
+                priority
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-midnight-purple/95 via-midnight-purple/70 to-midnight-purple/25" />

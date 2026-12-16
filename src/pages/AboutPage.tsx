@@ -73,6 +73,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <div className="relative min-h-[260px] sm:min-h-[300px] md:min-h-[340px] overflow-hidden flex items-end p-5 sm:p-gutter-xl md:p-12">
               <SeamlessImage
                 src={CLINIC_IMAGES.clinicArchitecture}
+                priority
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-midnight-purple/95 via-midnight-purple/60 to-transparent" />

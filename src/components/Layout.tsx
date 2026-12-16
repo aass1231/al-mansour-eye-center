@@ -78,6 +78,7 @@ export function Layout({
               src={CLINIC_IMAGES.logo}
               className="w-9 h-9 sm:w-11 sm:h-11 object-contain shrink-0"
               fallbackIcon="visibility"
+              priority
             />
             <div className="flex flex-col min-w-0">
               <span className="font-label text-[13px] sm:text-label-lg text-dark-on-surface leading-tight truncate max-w-[126px] xs:max-w-[170px] sm:max-w-none">
@@ -210,6 +211,7 @@ export function Layout({
                     src={CLINIC_IMAGES.logo}
                     className="w-10 h-10 object-contain shrink-0"
                     fallbackIcon="visibility"
+                    priority
                   />
                   <span className="font-title text-title-lg text-dark-on-surface">
                     {common.fullCenterName}
@@ -334,6 +336,7 @@ export function Layout({
                   src={CLINIC_IMAGES.logo}
                   className="w-10 h-10 object-contain shrink-0"
                   fallbackIcon="visibility"
+                  priority
                 />
                 <div>
                   <p className="font-title text-title-lg text-dark-on-surface">

@@ -20,13 +20,16 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
           src={CLINIC_IMAGES.videoPoster}
           alt=""
           referrerPolicy="no-referrer"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
           onError={() => setPosterError(true)}
-          className="w-full h-full object-cover object-[56%_center] sm:object-center scale-[1.03]"
+          className="w-full h-full object-cover object-[50%_46%] sm:object-center scale-[1.03]"
         />
       ) : (
         <div className="w-full h-full bg-gradient-to-br from-midnight-purple via-deep-aubergine to-midnight-purple" />
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-dark-surface-dim/55 via-dark-surface-dim/45 to-dark-surface-dim/65" />
+      <div className="absolute inset-0 bg-gradient-to-b from-dark-surface-dim/55 via-dark-surface-dim/40 to-dark-surface-dim/65" />
     </div>
   );
 }

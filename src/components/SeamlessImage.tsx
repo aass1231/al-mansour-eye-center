@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface SeamlessImageProps {
   src: string;
@@ -6,6 +6,7 @@ interface SeamlessImageProps {
   className?: string;
   ariaHidden?: boolean;
   fallbackIcon?: string;
+  priority?: boolean;
 }
 
 export function SeamlessImage({
@@ -14,8 +15,13 @@ export function SeamlessImage({
   className = '',
   ariaHidden = true,
   fallbackIcon = 'visibility',
+  priority = false,
 }: SeamlessImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed) {
     return (
@@ -36,6 +42,10 @@ export function SeamlessImage({
       alt={alt}
       aria-hidden={ariaHidden}
       referrerPolicy="no-referrer"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'auto'}
+      draggable={false}
       onError={() => setFailed(true)}
       className={className}
     />

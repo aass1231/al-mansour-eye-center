@@ -74,16 +74,17 @@ export function DoctorsPage() {
           </header>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-            {PLACEHOLDERS.map((d) => (
+            {PLACEHOLDERS.map((d, idx) => (
               <article
                 key={d.id}
                 className={`${d.span} seamless-panel group relative overflow-hidden p-5 sm:p-gutter-xl md:p-8 lg:p-10 flex flex-col justify-between gap-gutter-md`}
               >
                 <SeamlessImage
                   src={d.img}
-                  className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-45 transition-transform duration-700 ease-out group-hover:scale-105"
+                  priority={idx === 0}
+                  className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-65 sm:opacity-45 transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-midnight-purple/95 via-midnight-purple/75 to-midnight-purple/45" />
+                <div className="absolute inset-0 bg-gradient-to-t from-midnight-purple/95 via-midnight-purple/70 to-midnight-purple/25 sm:to-midnight-purple/45" />
                 <div className="relative z-10 flex items-center justify-between">
                   <span className="font-label text-label-sm text-lavender-soft tracking-widest tabular-nums">
                     {`PROFILE SLOT · ${d.id}`}

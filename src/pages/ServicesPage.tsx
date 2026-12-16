@@ -64,6 +64,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                   >
                     <SeamlessImage
                       src={c.img}
+                      priority={idx === 0}
                       className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                     <div

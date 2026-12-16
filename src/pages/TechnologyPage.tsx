@@ -56,6 +56,7 @@ export function TechnologyPage() {
             <article className="md:col-span-2 lg:col-span-12 seamless-panel group relative overflow-hidden rounded-[20px_42px_22px_38px/40px_20px_44px_22px] sm:rounded-[24px_60px_28px_52px/56px_24px_64px_28px] md:rounded-[36px_92px_40px_76px/76px_32px_84px_36px] min-h-[260px] sm:min-h-[300px] lg:min-h-[340px] flex flex-col justify-end p-5 sm:p-gutter-xl md:p-12">
               <SeamlessImage
                 src={CLINIC_IMAGES.technologyOptics}
+                priority
                 className="seamless-media absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-midnight-purple/95 via-midnight-purple/70 to-midnight-purple/25" />

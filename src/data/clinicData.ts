@@ -1,3 +1,10 @@
+import cinematicEyePosterImg from '../assets/images/cinematic_eye_poster_1797449119523.jpg';
+import eyeExamImg from '../assets/images/panel_eye_exam_1797449120703.jpg';
+import cataractSuiteImg from '../assets/images/panel_cataract_suite_1797449119154.jpg';
+import visionLaserImg from '../assets/images/panel_vision_laser_1797449121939.jpg';
+import retinaScanImg from '../assets/images/panel_retina_scan_1797449119600.jpg';
+import clinicArchImg from '../assets/images/panel_clinic_arch_1797449121033.jpg';
+
 export type Lang = 'ar' | 'en';
 
 export type PageRoute =
@@ -13,25 +20,16 @@ export type PageRoute =
   | '/appointments';
 
 export const CLINIC_IMAGES = {
-  logo: 'https://lh3.googleusercontent.com/aida/ALJJyrCbiCFWfYfwj3igP62nqvwyiUeZh8s49aIWANo7uQbWdOMBithUECi51E_XjMDFydVK3GLZPnCknieALDNh0i3Dm6glTJYAps6CLH-ouLvzw5yBi5Apbxh3anlBMe2WZzx-UoswFwa41DMFSdfBS3E1azcLvsawxs5ygb24G2p0NjB0Z2aOzEc5ejmREPXzubs1vylvND6tyB37abUFXg8N5JThdICMzGhiVMufmuEn1LH5ytAs-8HyEUk',
-  videoPoster:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDcbZPclGB5XseW0vVcmDn16jfUY0sV2Tbw7gIoqnQlo-ES_1bj3k32bWlHlG71Y1SRSFNKnUw7eAm5SuQF313yw15V7EGKt9ijqWoDysZkKEC-r3WwZKDNQI9ZmlPGO59cM54fWB_aY8Ne8cLZRfxLKipp6cIrLlKfBoSEGmBbYr9axrWEcU6tVwhGXlFhXpWhENhV01WaeAenMq--BkXwW0fODWDYmJQ-dGDIYe27rBO9ZS0f',
-  eyeExam:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBAiVvK_dYRn-f6EDtPTKdm0PDJLQxbIg0thV95fWQZ7FQZqxYQYgodwFDdHF1OhIeL8bLDCNgONSpwripGvi7cVWCd6k37gkDe60tyDanU4zliDZastN5aVOCx6Zxk31mlioBsYt-i33po8BqPPKP9ykc5x9QqFB9Fm8Tnal-kLRkZMUS3ZIijALelR0xzKEu2kFThzOajDCIqqQwqxVtY6bjVf2_Om1ONyXCOHQIyk_ttnWx0no55',
-  cataract:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAr4aW0ZG5BkvyeyGnyvg377kwrsnsEWwa8P7jahtlT6I4uMxfizUU0mSQdxGBqU8VX40fOc8wZeYCUM3GGGMnSC7VQwxkDrDu0ujONbAczLxWrktekKJiduUx01PWX7hWRDVsaMfBXrm9lB1IzlZPU-DtTShuvYh4ZAQ1IxYwkQR_IX2chEP9VX_QoZllQtnH3rap4lquGY7siG4W7pKc9MmXOoVFrVXkH_jbo14ysxtVd2nhS1TQ',
-  visionCorrection:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDqGexG7jWHTQPzmRKqecsiLBDuqnVTHR66xLQi7v8TE_zvqCGoQdStknhTDCnMAf6Dgf1xgOJVwGt_GNPjv2gH3PsXGfXmdASC6yqHJZgqteLrnRViTljpn00_iib92p7d66-OIFUvLjIQmLfu7SJb3Q8Vh9GhYN4UXeD1UB4aL4i04xJJFDxor0Ry0QGS5sVbdVwTxUL4K-Wiv6V_cr5RRwZYe2WxFqh16OLAGoVbXjqZIiRS1VVjRm-v6vZnzBu1',
-  retina:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAQ4xxdOx55YvUvWT915xUoF2RbYRBsMTo2aZ6VnijtvVORI32tcJgLQNrLyMrmVLupgNAvOqXueCAT6XxkhhOcvoOdTQqlfQNbCV-fIjFt3EV9mjtPsTdLl2CxmhE2S2zIhXiDZV6nI9w-TvQRkoAVSUsSDpGuV2QJ8v0f6pt1CXav5HMQVgc6wEkcBnjv4Y1cxKWQpaHiCwmeynv9LB-22XkAvsgSP95b3YysV8NB5EZe-ri0',
-  eyelidCare:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAxgcqgwzjp4PzSLyuiQlUm3a5jtk9C0gejqqSve5xDa-ve9LzCL_yVTnuMbFeKjfKzmvwKOF3P9Q_qosIaeMj1z2gAi3mpKeQw47bG4gziCOjFD9XOA0pAHLhSmHfVDkFZkYcJqFODbw0KPqh0wgXc3g1rfGeAF1hF6LqTk73CO67W6OsXRrB21A0UDhPcmz8GI6NXS7YV8wK1rgqXsg4eIPCkT2XcJK3sRy4H6jPsVTITHIQwCbOM6Bw9',
-  dryEye:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB-R5dVyQJUQtP1CvdwqSSD4ghlw9FVhaoex7YNIEy9fk3sfqSl2ty-gyAXIayrNFKFsE3TxjqT5DTLE6naU8OE8m1hWjf9UFm_j-P3LU2Q3ZRgQIItWBADImOI8e8vra7FFb6xeF14bTdpflQyd903LNbWgNClo3Gm6TyKBxSHbSLVeh7N-AudQsijFgaOhmqK7k9yRY9cZVq10WlMOYgfpJHHyJYcVXKu52o6bpEa4PTR2Nxonw',
-  technologyOptics:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB_D0mseeR2LtCTijDCS_kfI5s-XERUD1P3bBL-g_hvHWzOfpod5aadGxtVMBw41E9yzP66qEgE9RP35PLG-O5hWccY7KFfzXxKnOXVhKrTKAla9GKYx6EFi3on2-vt8QZZbUVG4uQWL7Loezp11w-bu7VYbclnBFliCw1WwTp-DulbwH4rUihKq4Z-gAlTunlWs98PYbf7BsWvqTF2bKZa4u6RDNw8swC1ty3mMKUWA-0Ava03hjnz5kUydDnnUVB4',
-  clinicArchitecture:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBMY7_W0bqf5KWkZjwccWGzoWinHk-7U5fbmdmwwL5idMPONxC3S9vaJZP9ELFylCW75uG-H_M8xjJJyd61AyWCjCN7mW5431W62YLAeUw60-NxaTCuks5Xan0BAR4wfB9uY9zYVVIoTZC4cYHtHRbliIC1DADBpsNiAin-DvofSaTZBKIqccx40crhTK_Yu3n-C3_yQS59bRbWTMrMU5hvg8ZocMAGxqI62bcVYR38ZBuGNqkmg7NHZp3rs4_aEbZZ4zk',
+  logo: `${import.meta.env.BASE_URL}clinic-logo.svg`,
+  videoPoster: cinematicEyePosterImg,
+  eyeExam: eyeExamImg,
+  cataract: cataractSuiteImg,
+  visionCorrection: visionLaserImg,
+  retina: retinaScanImg,
+  eyelidCare: retinaScanImg,
+  dryEye: eyeExamImg,
+  technologyOptics: visionLaserImg,
+  clinicArchitecture: clinicArchImg,
 } as const;
 
 export const CLINIC_PHONES = ['07840244043', '07840244042', '07744178818'] as const;

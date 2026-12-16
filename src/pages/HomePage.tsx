@@ -170,7 +170,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <div className="seamless-panel organic-c group relative overflow-hidden">
               <SeamlessImage
                 src={CLINIC_IMAGES.technologyOptics}
-                className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-40 transition-transform duration-700 ease-out group-hover:scale-105"
+                className="seamless-media absolute inset-0 w-full h-full object-cover object-center opacity-55 sm:opacity-40 transition-transform duration-700 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-midnight-purple/95 via-midnight-purple/80 to-midnight-purple/55 rtl:bg-gradient-to-l" />
 
