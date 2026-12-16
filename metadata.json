@@ -1,0 +1,6 @@
+{
+  "name": "Al Mansour Eye Center",
+  "description": "مركز المنصور التخصصي لطب وجراحة العيون في المنصور، بغداد — فحوصات شاملة، جراحة المياه البيضاء، تصحيح البصر (SMILE Pro، VISX، ICL)، جراحة الشبكية والجفون، وعلاج جفاف العين.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
