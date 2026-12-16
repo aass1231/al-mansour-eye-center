@@ -150,8 +150,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-#eye-canvas-container canvas,
-#stage-canvas-container canvas {
+#eye-canvas-container canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;

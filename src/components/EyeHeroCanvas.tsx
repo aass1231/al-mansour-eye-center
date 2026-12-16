@@ -40,7 +40,7 @@ const HOME_COPY = {
     heroTitle: 'ما وراء العين — رعاية تخصصية متكاملة لطب وجراحة العيون',
     heroDesc:
       'نجمع في مركز المنصور التخصصي بين الفحوصات التشخيصية الدقيقة، جراحة المياه البيضاء، وتقنيات تصحيح البصر (SMILE Pro، VISX، عدسات ICL) وجراحة الشبكية والجفون.',
-    ctaExploreGallery: 'استكشف التخصصات ثلاثية الأبعاد',
+    ctaExploreGallery: 'استكشف التخصصات الطبية',
     phase1Label: 'نظرة خارجية — تشريح العين الكامل',
     phase2Label: 'الاقتراب من القزحية والدخول عبر البؤبؤ',
     phase3Label: 'استكشاف التشريح الداخلي للعين',
@@ -55,7 +55,7 @@ const HOME_COPY = {
     heroTitle: 'Beyond the Eye — Specialized Ophthalmology & Eye Surgery',
     heroDesc:
       'At Al Mansour Specialized Eye Center, we provide comprehensive eye examinations, cataract surgery, vision correction (SMILE Pro, VISX, ICL lenses), retina, eyelid, and dry eye care.',
-    ctaExploreGallery: 'Explore 3D Medical Gallery',
+    ctaExploreGallery: 'Explore Medical Specialties',
     phase1Label: 'Exterior View — Complete Human Eye',
     phase2Label: 'Approaching Iris & Entering the Pupil',
     phase3Label: 'Internal Anatomical Exploration',

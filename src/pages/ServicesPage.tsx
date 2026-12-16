@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { PageRoute, SERVICES_DATA } from '../data/clinicData';
 import { useLanguage } from '../context/LanguageContext';
 import { SeamlessImage } from '../components/SeamlessImage';
 
 interface ServicesPageProps {
   onNavigate: (route: PageRoute, query?: string) => void;
+  initialCategory?: string;
 }
 
 const SERVICES_COPY = {
@@ -23,9 +25,17 @@ const SERVICES_COPY = {
   },
 } as const;
 
-export function ServicesPage({ onNavigate }: ServicesPageProps) {
+export function ServicesPage({ onNavigate, initialCategory }: ServicesPageProps) {
   const { lang } = useLanguage();
   const copy = SERVICES_COPY[lang];
+
+  useEffect(() => {
+    if (!initialCategory) return;
+    const el = document.getElementById(initialCategory);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [initialCategory]);
 
   return (
     <main className="relative z-10 min-h-screen py-section">

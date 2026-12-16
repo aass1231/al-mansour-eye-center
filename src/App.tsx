@@ -38,7 +38,7 @@ function stripBasePrefix(pathname: string): string {
   return clean;
 }
 
-function parseRouteFromLocation(): { route: PageRoute; serviceParam?: string } {
+function parseRouteFromLocation(): { route: PageRoute; serviceParam?: string; categoryParam?: string } {
   // Support both hash routes (#/about?service=...) and base-prefixed pathnames (/al-mansour-eye-center/about)
   const hash = window.location.hash;
   if (hash.startsWith('#/')) {
@@ -48,13 +48,21 @@ function parseRouteFromLocation(): { route: PageRoute; serviceParam?: string } {
       ? (normalizedHash as PageRoute)
       : '/';
     const params = new URLSearchParams(rawSearch || '');
-    return { route, serviceParam: params.get('service') || undefined };
+    return {
+      route,
+      serviceParam: params.get('service') || undefined,
+      categoryParam: params.get('category') || undefined,
+    };
   }
 
   const relativePath = stripBasePrefix(window.location.pathname);
   const route = VALID_ROUTES.has(relativePath as PageRoute) ? (relativePath as PageRoute) : '/';
   const params = new URLSearchParams(window.location.search);
-  return { route, serviceParam: params.get('service') || undefined };
+  return {
+    route,
+    serviceParam: params.get('service') || undefined,
+    categoryParam: params.get('category') || undefined,
+  };
 }
 
 const PAGE_TITLES: Record<PageRoute, { ar: string; en: string }> = {
@@ -130,6 +138,7 @@ function AppShell() {
     setLocationState({
       route,
       serviceParam: params.get('service') || undefined,
+      categoryParam: params.get('category') || undefined,
     });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -146,7 +155,12 @@ function AppShell() {
       case '/about':
         return <AboutPage onNavigate={navigate} />;
       case '/services':
-        return <ServicesPage onNavigate={navigate} />;
+        return (
+          <ServicesPage
+            onNavigate={navigate}
+            initialCategory={locationState.categoryParam}
+          />
+        );
       case '/surgeries':
         return <SurgeriesPage onNavigate={navigate} />;
       case '/technology':

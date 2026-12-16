@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react';
-import { CLINIC_IMAGES, PageRoute, ServiceItem, SERVICES_DATA } from '../data/clinicData';
+import { useRef } from 'react';
+import { CLINIC_IMAGES, PageRoute, SERVICES_DATA } from '../data/clinicData';
 import { useLanguage } from '../context/LanguageContext';
 import { EyeHeroCanvas } from '../components/EyeHeroCanvas';
-import { ServiceStageModal } from '../components/ServiceStageModal';
 import { SeamlessImage } from '../components/SeamlessImage';
 
 interface HomePageProps {
@@ -12,10 +11,10 @@ interface HomePageProps {
 
 const HOME_SECTION_COPY = {
   ar: {
-    galleryEyebrow: 'المعرض الطبي التفاعلي · 6 تخصصات',
-    galleryTitle: 'اختر التخصص لاستكشاف النموذج التشريحي ثلاثي الأبعاد',
-    gallerySubtitle: 'كل قسم يفتح منصة عرض ثلاثية الأبعاد مخصصة مع جولة كاميرا تفاعلية ونقاط تشريحية معتمدة.',
-    enterStage: 'دخول المنصة ثلاثية الأبعاد',
+    galleryEyebrow: 'التخصصات الطبية · 6 أقسام',
+    galleryTitle: 'تخصصات طب وجراحة العيون المعتمدة',
+    gallerySubtitle: 'استعرض الأقسام التشخيصية والعلاجية والجراحية في المركز، وانتقل مباشرة إلى التفاصيل الكاملة لكل تخصص.',
+    enterStage: 'استعراض التخصص',
     techEyebrow: 'التقنيات الطبية المعتمدة',
     techTitle: 'تقنيات تصحيح البصر والتقييم التشخيصي',
     techNote: 'يتم تحديد التقنية الأنسب لكل مريض حصراً بعد إجراء فحوصات القرنية والعدسة والتقييم السريري الشامل.',
@@ -33,11 +32,11 @@ const HOME_SECTION_COPY = {
     guideDesc: 'تعرف على خطوات الفحص الشامل للعين، التحضير للاستشارة الجراحية، وآلية تأكيد المواعيد عبر فريق التنسيق.',
   },
   en: {
-    galleryEyebrow: 'Interactive Medical Gallery · 6 Specialties',
-    galleryTitle: 'Select a Specialty to Enter Its Dedicated 3D Stage',
+    galleryEyebrow: 'Medical Specialties · 6 Categories',
+    galleryTitle: 'Verified Ophthalmology & Eye Surgery Specialties',
     gallerySubtitle:
-      'Each specialty opens an interactive 3D clinical stage with guided camera motion and verified anatomical hotspots.',
-    enterStage: 'Enter 3D Stage',
+      'Explore our diagnostic, therapeutic, and surgical care categories and jump directly to detailed clinical information.',
+    enterStage: 'Explore Specialty',
     techEyebrow: 'Confirmed Medical Technologies',
     techTitle: 'Vision Correction & Diagnostic Assessment',
     techNote:
@@ -61,7 +60,6 @@ const HOME_SECTION_COPY = {
 export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps) {
   const { lang, common } = useLanguage();
   const copy = HOME_SECTION_COPY[lang];
-  const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
 
   const scrollToGallery = () => {
@@ -77,7 +75,7 @@ export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps)
       />
 
       <div id="post-eye-video-zone" className="relative z-10">
-        {/* INTERACTIVE MEDICAL GALLERY (6 SPECIALTIES -> 3D STAGE) */}
+        {/* MEDICAL SPECIALTIES GALLERY (6 VERIFIED CATEGORIES) */}
         <section ref={galleryRef} id="medical-gallery" className="py-section bg-dark-surface/55">
           <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg">
             <header className="max-w-2xl mb-8 sm:mb-12 flex flex-col gap-3 sm:gap-gutter-md">
@@ -96,10 +94,13 @@ export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps)
               {SERVICES_DATA.map((svc, idx) => {
                 const isWide = idx === 0 || idx === 5;
                 return (
-                  <button
+                  <a
                     key={svc.slug}
-                    type="button"
-                    onClick={() => setActiveService(svc)}
+                    href={`#/services?category=${svc.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/services', `category=${svc.slug}`);
+                    }}
                     className={`${svc.homeSpan} seamless-panel ${svc.organicClass} group relative overflow-hidden text-start transition-all duration-700 ease-out flex flex-col justify-between p-5 sm:p-gutter-lg md:p-gutter-xl lg:p-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lavender-soft`}
                   >
                     <SeamlessImage
@@ -111,13 +112,13 @@ export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps)
 
                     <div className="relative z-10 flex items-center justify-between w-full">
                       <span className="font-label text-label-sm text-lavender-soft tracking-widest tabular-nums">
-                        {svc.code} · 3D STAGE
+                        {`${svc.code} · SPECIALTY`}
                       </span>
                       <span
                         className="material-symbols-outlined text-lavender-soft/80 group-hover:text-lavender-pale transition-colors"
                         aria-hidden="true"
                       >
-                        view_in_ar
+                        visibility
                       </span>
                     </div>
 
@@ -154,7 +155,7 @@ export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps)
                         </span>
                       </div>
                     </div>
-                  </button>
+                  </a>
                 );
               })}
             </div>
@@ -319,12 +320,6 @@ export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps)
           </div>
         </section>
       </div>
-
-      <ServiceStageModal
-        service={activeService}
-        onClose={() => setActiveService(null)}
-        onNavigate={onNavigate}
-      />
     </>
   );
 }
