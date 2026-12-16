@@ -20,7 +20,7 @@ export type PageRoute =
   | '/appointments';
 
 export const CLINIC_IMAGES = {
-  logo: `${import.meta.env.BASE_URL}clinic-logo.svg`,
+  logo: `${import.meta.env.BASE_URL}assets/aistudio/783012239_122213285270324623_3917781214249980082_n_02dba8b6.png`,
   videoPoster: cinematicEyePosterImg,
   eyeExam: eyeExamImg,
   cataract: cataractSuiteImg,
@@ -33,10 +33,7 @@ export const CLINIC_IMAGES = {
 } as const;
 
 export const CLINIC_VIDEO_SOURCES = [
-  `${import.meta.env.BASE_URL}uploads/your-eyes-are-better-than-a-4k-camera-wa-966b5d.mp4`,
-  `${import.meta.env.BASE_URL}videos/your-eyes-are-better-than-a-4k-camera-wa-966b5d.mp4`,
-  `${import.meta.env.BASE_URL}${encodeURIComponent('Your eyes are better than a 4K camera. Watch this! 👁️📸.mp4')}`,
-  `${import.meta.env.BASE_URL}uploads/${encodeURIComponent('Your eyes are better than a 4K camera. Watch this! 👁️📸.mp4')}`,
+  `${import.meta.env.BASE_URL}assets/aistudio/Your_eyes_are_better_than_a_4K_camera._Watch_this______966b5dee.mp4`,
 ] as const;
 
 export const CLINIC_PHONES = ['07840244043', '07840244042', '07744178818'] as const;

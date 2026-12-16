@@ -52,7 +52,7 @@ export function FaqPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <main className="min-h-screen py-section bg-dark-surface">
+    <main className="relative z-10 min-h-screen py-section">
       <div className="max-w-4xl 2xl:max-w-5xl mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-12">
         <header className="flex flex-col gap-gutter-md">
           <span className="font-label text-label-sm text-lavender-soft">

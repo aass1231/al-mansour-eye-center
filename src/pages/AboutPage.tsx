@@ -1,6 +1,5 @@
 import { CLINIC_IMAGES, PageRoute } from '../data/clinicData';
 import { useLanguage } from '../context/LanguageContext';
-import { CinematicBackdrop } from '../components/CinematicBackdrop';
 import { SeamlessImage } from '../components/SeamlessImage';
 
 interface AboutPageProps {
@@ -53,9 +52,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
   const copy = ABOUT_COPY[lang];
 
   return (
-    <>
-      <CinematicBackdrop opacity={1} />
-      <main className="relative z-10 min-h-screen py-section">
+    <main className="relative z-10 min-h-screen py-section">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-section">
           <header className="organic-a seamless-panel max-w-3xl flex flex-col gap-gutter-md p-5 sm:p-gutter-xl md:p-10 xl:-mx-gutter-lg">
             <span className="font-label text-label-sm text-lavender-soft">
@@ -142,6 +139,5 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </section>
         </div>
       </main>
-    </>
   );
 }

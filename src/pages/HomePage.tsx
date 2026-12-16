@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { CLINIC_IMAGES, PageRoute, ServiceItem, SERVICES_DATA } from '../data/clinicData';
 import { useLanguage } from '../context/LanguageContext';
-import { CinematicBackdrop } from '../components/CinematicBackdrop';
 import { EyeHeroCanvas } from '../components/EyeHeroCanvas';
 import { ServiceStageModal } from '../components/ServiceStageModal';
 import { SeamlessImage } from '../components/SeamlessImage';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute, query?: string) => void;
+  onBackdropOpacityChange: (opacity: number) => void;
 }
 
 const HOME_SECTION_COPY = {
@@ -58,10 +58,9 @@ const HOME_SECTION_COPY = {
   },
 } as const;
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps) {
   const { lang, common } = useLanguage();
   const copy = HOME_SECTION_COPY[lang];
-  const [backdropOpacity, setBackdropOpacity] = useState(0);
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
 
@@ -71,12 +70,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
   return (
     <>
-      <CinematicBackdrop opacity={backdropOpacity} />
-
       <EyeHeroCanvas
         onNavigate={onNavigate}
         onScrollToGallery={scrollToGallery}
-        onBackdropOpacityChange={setBackdropOpacity}
+        onBackdropOpacityChange={onBackdropOpacityChange}
       />
 
       <div id="post-eye-video-zone" className="relative z-10">

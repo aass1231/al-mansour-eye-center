@@ -37,7 +37,7 @@ export function PatientGuidePage() {
   const copy = GUIDE_COPY[lang];
 
   return (
-    <main className="min-h-screen py-section bg-dark-surface">
+    <main className="relative z-10 min-h-screen py-section">
       <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-gutter-md md:px-gutter-lg flex flex-col gap-8 sm:gap-12">
         <header className="max-w-3xl flex flex-col gap-gutter-md">
           <span className="font-label text-label-sm text-lavender-soft">

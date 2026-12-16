@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { CLINIC_IMAGES, CLINIC_PHONES, CLINIC_SOCIALS, PageRoute } from '../data/clinicData';
 import { useLanguage } from '../context/LanguageContext';
 import { SeamlessImage } from './SeamlessImage';
+import { CinematicBackdrop } from './CinematicBackdrop';
 
 interface LayoutProps {
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute, query?: string) => void;
   children: React.ReactNode;
+  backdropOpacity?: number;
   hideHeaderCta?: boolean;
   fullFooter?: boolean;
   noFooter?: boolean;
@@ -16,6 +18,7 @@ export function Layout({
   currentRoute,
   onNavigate,
   children,
+  backdropOpacity = 1,
   hideHeaderCta = false,
   fullFooter = false,
   noFooter = false,
@@ -59,6 +62,8 @@ export function Layout({
 
   return (
     <div className="min-h-screen flex flex-col relative">
+      <CinematicBackdrop opacity={backdropOpacity} />
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-50 focus:px-gutter-md focus:py-gutter-sm focus:rounded-full focus:bg-violet-electric focus:text-white font-label text-label-lg"
@@ -151,6 +156,22 @@ export function Layout({
         {/* Mobile & Tablet Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-dark-surface-container-low/98 border-t border-dark-outline-variant px-4 sm:px-gutter-lg py-gutter-md max-h-[calc(100dvh-4rem)] overflow-y-auto">
+            <div className="flex items-center gap-gutter-sm pb-3 mb-3 border-b border-dark-outline-variant/60">
+              <SeamlessImage
+                src={CLINIC_IMAGES.logo}
+                className="w-8 h-8 object-contain shrink-0"
+                fallbackIcon="visibility"
+                priority
+              />
+              <div className="flex flex-col min-w-0">
+                <span className="font-label text-label-lg text-dark-on-surface leading-tight truncate">
+                  {common.brandName}
+                </span>
+                <span className="font-label text-label-sm text-lavender-soft truncate">
+                  {common.brandSub}
+                </span>
+              </div>
+            </div>
             <nav aria-label="Mobile Navigation" className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-x-gutter-lg sm:gap-y-2">
               {[
                 ...navLinks,
@@ -196,7 +217,7 @@ export function Layout({
         )}
       </header>
 
-      <div id="main-content" className="flex-1 relative">
+      <div id="main-content" className="flex-1 relative z-10">
         {children}
       </div>
 

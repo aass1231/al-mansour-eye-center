@@ -126,7 +126,7 @@ export function AppointmentPage({ initialService }: AppointmentPageProps) {
   };
 
   return (
-    <main className="min-h-screen py-section bg-dark-surface">
+    <main className="relative z-10 min-h-screen py-section">
       <div className="max-w-5xl 2xl:max-w-6xl mx-auto px-4 sm:px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-gutter-xl">
         <div className="lg:col-span-7 flex flex-col gap-gutter-lg min-w-0">
           <header className="flex flex-col gap-gutter-sm">

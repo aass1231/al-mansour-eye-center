@@ -37,16 +37,29 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
     video.defaultMuted = true;
     video.playsInline = true;
 
+    if (video.readyState >= 2) {
+      setVideoReady(true);
+    }
+
     const shouldPlay = opacity > 0.01 && !document.hidden;
 
     const attemptPlay = () => {
       if (!video || prefersReducedMotion || videoFailed || opacity <= 0.01 || document.hidden) return;
-      if (!video.paused) return;
+      if (!video.paused) {
+        setVideoReady(true);
+        return;
+      }
       const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // Autoplay blocked (e.g., iOS Low Power Mode); retry on first user interaction
-        });
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (video.readyState >= 2) {
+              setVideoReady(true);
+            }
+          })
+          .catch(() => {
+            // Autoplay blocked (e.g., iOS Low Power Mode); retry on first user interaction
+          });
       }
     };
 
@@ -91,8 +104,9 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
         <video
           ref={videoRef}
           id="cinematic-bg-video"
-          className="absolute inset-0 w-full h-full object-cover object-[50%_46%] sm:object-center scale-[1.03]"
+          src={CLINIC_VIDEO_SOURCES[0]}
           poster={CLINIC_IMAGES.videoPoster}
+          className="absolute inset-0 w-full h-full object-cover object-[50%_46%] sm:object-center scale-[1.03]"
           autoPlay
           muted
           loop
@@ -103,20 +117,7 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
           onCanPlay={() => setVideoReady(true)}
           onPlaying={() => setVideoReady(true)}
           onError={() => setVideoFailed(true)}
-        >
-          {CLINIC_VIDEO_SOURCES.map((src, idx) => (
-            <source
-              key={src}
-              src={src}
-              type="video/mp4"
-              onError={
-                idx === CLINIC_VIDEO_SOURCES.length - 1
-                  ? () => setVideoFailed(true)
-                  : undefined
-              }
-            />
-          ))}
-        </video>
+        />
       )}
 
       {showPoster && (

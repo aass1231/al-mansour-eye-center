@@ -103,6 +103,7 @@ const PAGE_TITLES: Record<PageRoute, { ar: string; en: string }> = {
 function AppShell() {
   const { lang } = useLanguage();
   const [locationState, setLocationState] = useState(parseRouteFromLocation);
+  const [homeBackdropOpacity, setHomeBackdropOpacity] = useState(0);
 
   useEffect(() => {
     const onPopState = () => setLocationState(parseRouteFromLocation());
@@ -122,6 +123,9 @@ function AppShell() {
     const baseTarget = route === '/' ? `${RAW_BASE}/` : `${RAW_BASE}${route}`;
     const url = query ? `${baseTarget}?${query}` : baseTarget;
     window.history.pushState({}, '', url);
+    if (route === '/') {
+      setHomeBackdropOpacity(0);
+    }
     const params = new URLSearchParams(query || '');
     setLocationState({
       route,
@@ -133,7 +137,12 @@ function AppShell() {
   const renderPage = () => {
     switch (locationState.route) {
       case '/':
-        return <HomePage onNavigate={navigate} />;
+        return (
+          <HomePage
+            onNavigate={navigate}
+            onBackdropOpacityChange={setHomeBackdropOpacity}
+          />
+        );
       case '/about':
         return <AboutPage onNavigate={navigate} />;
       case '/services':
@@ -162,6 +171,7 @@ function AppShell() {
     <Layout
       currentRoute={locationState.route}
       onNavigate={navigate}
+      backdropOpacity={isHome ? homeBackdropOpacity : 1}
       hideHeaderCta={isAppointments}
       fullFooter={isHome}
       noFooter={isAppointments}

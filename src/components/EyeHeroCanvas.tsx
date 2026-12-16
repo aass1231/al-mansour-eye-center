@@ -481,8 +481,8 @@ export function EyeHeroCanvas({
         setPhaseIndex(4);
       }
 
-      if (p >= 0.82) {
-        const fade = Math.min(1, (p - 0.82) / 0.18);
+      if (p >= 0.82 || !heroVisible) {
+        const fade = !heroVisible ? 1 : Math.min(1, (p - 0.82) / 0.18);
         onBackdropChangeRef.current(fade);
         container.style.opacity = String(Math.max(0, 1 - fade));
         if (trackBgRef.current) trackBgRef.current.style.opacity = String(Math.max(0, 1 - fade));
@@ -511,6 +511,8 @@ export function EyeHeroCanvas({
       heroVisible = entries[0].isIntersecting;
       if (!heroVisible) {
         onBackdropChangeRef.current(1);
+        container.style.opacity = '0';
+        if (trackBgRef.current) trackBgRef.current.style.opacity = '0';
       }
     });
     obs.observe(track);
