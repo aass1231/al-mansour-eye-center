@@ -354,9 +354,21 @@ body {
   }
   .seamless-panel,
   .seamless-panel::before,
-  .seamless-panel::after {
+  .seamless-panel::after,
+  .intro-aura,
+  .intro-orbit,
+  .intro-bar-fill,
+  .intro-bar-holding {
     transition: none !important;
     animation: none !important;
+  }
+  .intro-orbit {
+    opacity: 0.45;
+  }
+  .intro-bar-fill,
+  .intro-bar-holding {
+    transform: scaleX(1);
+    opacity: 0.75;
   }
 }
 
@@ -435,3 +447,82 @@ body {
   display: none;
 }
 
+/* 3-Second Cinematic Intro Loader */
+.intro-backdrop {
+  background-color: #10091f;
+  background-image: radial-gradient(
+    circle at 50% 48%,
+    rgba(128, 82, 200, 0.24) 0%,
+    rgba(73, 36, 119, 0.14) 36%,
+    rgba(16, 9, 31, 0.98) 74%,
+    #10091f 100%
+  );
+}
+
+.intro-aura {
+  background: radial-gradient(
+    circle,
+    rgba(182, 154, 232, 0.22) 0%,
+    rgba(128, 82, 200, 0.12) 48%,
+    transparent 74%
+  );
+  animation: introAuraPulse 3s ease-in-out infinite;
+}
+
+.intro-orbit {
+  animation: introOrbitSpin 2.6s linear infinite;
+  transform-origin: center;
+}
+
+.intro-bar-fill {
+  transform-origin: center;
+  animation: introBarSweep 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-bar-holding {
+  transform-origin: center;
+  transform: scaleX(1);
+  animation: introBarHoldPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes introAuraPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes introOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes introBarSweep {
+  from {
+    transform: scaleX(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+}
+
+@keyframes introBarHoldPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}

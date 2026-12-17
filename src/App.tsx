@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { Layout } from './components/Layout';
+import { CinematicIntroLoader } from './components/CinematicIntroLoader';
 import { PageRoute } from './data/clinicData';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
@@ -127,11 +128,20 @@ function PageSuspensePlaceholder() {
   return <div className="min-h-dvh bg-dark-surface-dim/90" aria-hidden="true" />;
 }
 
+function RouteReadySignal({ route, onReady }: { route: PageRoute; onReady: () => void }) {
+  useEffect(() => {
+    onReady();
+  }, [route, onReady]);
+  return null;
+}
+
 function AppShell() {
   const { lang } = useLanguage();
   const [locationState, setLocationState] = useState(parseRouteFromLocation);
   const [homeBackdropOpacity, setHomeBackdropOpacity] = useState(0);
   const [homeHeroReady, setHomeHeroReady] = useState(false);
+  const [routeReady, setRouteReady] = useState(false);
+  const [introCompleted, setIntroCompleted] = useState(false);
 
   useEffect(() => {
     const onPopState = () => setLocationState(parseRouteFromLocation());
@@ -202,19 +212,37 @@ function AppShell() {
 
   const isHome = locationState.route === '/';
   const isAppointments = locationState.route === '/appointments';
+  const isInitialContentReady = isHome ? homeHeroReady : routeReady;
 
   return (
-    <Layout
-      currentRoute={locationState.route}
-      onNavigate={navigate}
-      backdropOpacity={isHome ? homeBackdropOpacity : 1}
-      deferBackdropMedia={isHome && !homeHeroReady}
-      hideHeaderCta={isAppointments}
-      fullFooter={isHome}
-      noFooter={isAppointments}
-    >
-      <Suspense fallback={<PageSuspensePlaceholder />}>{renderPage()}</Suspense>
-    </Layout>
+    <>
+      {!introCompleted && (
+        <CinematicIntroLoader
+          isContentReady={isInitialContentReady}
+          onComplete={() => setIntroCompleted(true)}
+        />
+      )}
+
+      <Layout
+        currentRoute={locationState.route}
+        onNavigate={navigate}
+        backdropOpacity={isHome ? homeBackdropOpacity : 1}
+        deferBackdropMedia={isHome && !homeHeroReady}
+        hideHeaderCta={isAppointments}
+        fullFooter={isHome}
+        noFooter={isAppointments}
+      >
+        <Suspense fallback={<PageSuspensePlaceholder />}>
+          {renderPage()}
+          {!routeReady && (
+            <RouteReadySignal
+              route={locationState.route}
+              onReady={() => setRouteReady(true)}
+            />
+          )}
+        </Suspense>
+      </Layout>
+    </>
   );
 }
 
