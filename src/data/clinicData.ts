@@ -38,6 +38,34 @@ export const CLINIC_VIDEO_SOURCES = [
 
 export const CLINIC_PHONES = ['07840244043', '07840244042', '07744178818'] as const;
 
+export const CLINIC_PRIMARY_PHONE = CLINIC_PHONES[0];
+
+export function normalizeIraqWhatsAppNumber(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00964')) return digits.slice(2);
+  if (digits.startsWith('964')) return digits;
+  if (digits.startsWith('0')) return `964${digits.slice(1)}`;
+  return `964${digits}`;
+}
+
+export const CLINIC_WHATSAPP_NUMBER = normalizeIraqWhatsAppNumber(CLINIC_PRIMARY_PHONE);
+
+export function buildWhatsAppUrl(message?: string): string {
+  if (!CLINIC_WHATSAPP_NUMBER) return '';
+  if (message && message.trim().length > 0) {
+    return `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  }
+  return `https://wa.me/${CLINIC_WHATSAPP_NUMBER}`;
+}
+
+export const CLINIC_LOCATION = {
+  lat: 33.3178489,
+  lng: 44.3532009,
+  googleMapsDirUrl: 'https://www.google.com/maps/dir/?api=1&destination=33.3178489,44.3532009',
+  iraqOutlineImg: `${import.meta.env.BASE_URL}assets/aistudio/pngtree-iraq-map-in-vector-format-white-background-with-black-icon-vector-png-image_41096758_e1810334.jpg`,
+} as const;
+
 export const CLINIC_SOCIALS = {
   instagram: 'https://www.instagram.com/al_mansoureyes/',
   facebook: 'https://www.facebook.com/61559738697633/',
