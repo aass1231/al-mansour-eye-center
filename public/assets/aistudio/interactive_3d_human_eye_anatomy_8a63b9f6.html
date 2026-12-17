@@ -1,0 +1,630 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive 3D Human Eye Anatomy — OcuViz 3D</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'holographic-cyan': '#38BDF8',
+        'macula-amber': '#F59E0B',
+        'dark-primary': '#93CCFF',
+        'dark-on-primary': '#003351',
+        'dark-primary-container': '#3198DC',
+        'dark-on-primary-container': '#001524',
+        'dark-secondary': '#ABCAE9',
+        'dark-on-secondary': '#11334B',
+        'dark-secondary-container': '#2D4C66',
+        'dark-on-secondary-container': '#9DBCDA',
+        'dark-tertiary': '#FFB875',
+        'dark-on-tertiary': '#4B2800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#0D1320',
+        'dark-on-background': '#DCE2F4',
+        'dark-surface': '#0D1320',
+        'dark-surface-container-lowest': '#070E1A',
+        'dark-surface-container-low': '#151C28',
+        'dark-surface-container': '#19202C',
+        'dark-surface-container-high': '#232A37',
+        'dark-on-surface': '#DCE2F4',
+        'dark-on-surface-variant': '#BFC7D2',
+        'dark-outline': '#89929B',
+        'dark-outline-variant': '#3F4850',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-reveal': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    html, body { background-color: #07080A; overscroll-behavior: none; margin: 0; padding: 0; }
+    #eye-canvas { touch-action: pan-y; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+</head>
+<body class="bg-dark-surface-container-lowest antialiased overflow-x-hidden">
+
+  <!-- Fixed Full-Viewport Unobstructed 3D WebGL Stage -->
+  <div class="fixed inset-0 z-0 min-h-[1024px] w-full overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <canvas id="eye-canvas" class="block w-full h-full"></canvas>
+  </div>
+
+  <!-- Scroll-Driven Track (1200vh for one continuous Enter -> Explore -> Exit GSAP ScrollTrigger journey) -->
+  <main id="scroll-track" class="relative z-10 pointer-events-none" style="height: 1200vh;">
+    <span class="sr-only">Scroll down to enter, explore inside, and exit the 3D human eye</span>
+  </main>
+
+  <script>
+    (function () {
+      // Deterministic 0% -> 100% Continuous Enter, Internal Exploration & Automatic Exit Keyframes
+      const waypoints = [
+        { p: 0.00, cam: [2.6, 0.9, 3.6],    look: [0, 0, 0],         corneaOp: 0.22, scleraOp: 1.00, internalInt: 0.04 }, // 0%: Complete eye outside
+        { p: 0.15, cam: [0.22, 0.07, 1.48], look: [0, 0, 0.78],      corneaOp: 0.08, scleraOp: 0.95, internalInt: 0.24 }, // 15%: Approach iris & pupil
+        { p: 0.25, cam: [0.01, 0.01, 0.80], look: [0, 0, 0.42],      corneaOp: 0.03, scleraOp: 0.88, internalInt: 0.95 }, // 25%: Enter through pupil
+        { p: 0.45, cam: [0.30, 0.11, 0.54], look: [0, 0, 0.38],      corneaOp: 0.03, scleraOp: 0.76, internalInt: 1.35 }, // 45%: Crystalline lens & zonules
+        { p: 0.65, cam: [0.16, 0.08, -0.24],look: [-0.10, 0, -1.06], corneaOp: 0.03, scleraOp: 0.62, internalInt: 1.65 }, // 65%: Vitreous & retina
+        { p: 0.80, cam: [-0.10, 0.04, -0.62],look: [-0.24, 0.02, -1.16], corneaOp: 0.03, scleraOp: 0.48, internalInt: 1.90 }, // 80%: Deepest internal (macula, fovea, optic disc)
+        { p: 0.87, cam: [0.0, 0.01, 0.22],  look: [0, 0, 0.78],      corneaOp: 0.03, scleraOp: 0.78, internalInt: 0.95 }, // 87%: Transition forward toward pupil exit
+        { p: 0.93, cam: [-0.06, 0.03, 1.25],look: [0, 0, 0.45],      corneaOp: 0.10, scleraOp: 0.92, internalInt: 0.30 }, // 93%: Pass back out through pupil & cornea
+        { p: 1.00, cam: [-2.35, 0.75, 3.65],look: [0, 0, 0],         corneaOp: 0.22, scleraOp: 1.00, internalInt: 0.04 }  // 100%: Pulled back outside, complete eyeball
+      ];
+
+      const canvas = document.getElementById('eye-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x07080a);
+      scene.fog = new THREE.FogExp2(0x07080a, 0.055);
+
+      const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.04, 50);
+      camera.position.set(2.6, 0.9, 3.6);
+
+      // Medical Studio Lighting (natural soft key, fill, subtle neutral rim, warm internal bounce)
+      const hemiLight = new THREE.HemisphereLight(0xf2efe9, 0x1a1412, 0.45);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff9f2, 1.55);
+      keyLight.position.set(3.2, 3.8, 4.8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xe6ecf2, 0.55);
+      fillLight.position.set(-3.8, -1.2, 2.5);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xf7f4ef, 0.55);
+      rimLight.position.set(-2.8, 2.2, -4.0);
+      scene.add(rimLight);
+
+      const internalLight = new THREE.PointLight(0xffdfc2, 0.4, 5.5, 1.4);
+      internalLight.position.set(0, 0.08, 0.12);
+      scene.add(internalLight);
+
+      function makeCanvasTex(size, drawFn, isData = false) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        drawFn(ctx, size);
+        const tex = new THREE.CanvasTexture(c);
+        if (!isData) tex.encoding = THREE.sRGBEncoding;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // Deterministic PRNG for realistic biological micro-detail
+      function mulberry32(a) {
+        return function () {
+          let t = a += 0x6D2B79F5;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // 1. Photorealistic Sclera & Episcleral Vascular Texture + Micro-Bump
+      const scleraTex = makeCanvasTex(1024, (ctx, s) => {
+        const rand = mulberry32(1042);
+        ctx.fillStyle = '#efe8df';
+        ctx.fillRect(0, 0, s, s);
+        // Subtle collagen fiber mottling
+        for (let i = 0; i < 3200; i++) {
+          const x = rand() * s, y = rand() * s, r = 4 + rand() * 20;
+          ctx.fillStyle = rand() > 0.5 ? 'rgba(218, 204, 188, 0.14)' : 'rgba(255, 250, 245, 0.10)';
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+        // Fine branching episcleral & conjunctival capillaries
+        for (let i = 0; i < 110; i++) {
+          let x = rand() * s, y = rand() * s;
+          let angle = rand() * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let j = 0; j < 18; j++) {
+            angle += (rand() - 0.5) * 0.75;
+            x += Math.cos(angle) * (12 + rand() * 16);
+            y += Math.sin(angle) * (12 + rand() * 16);
+            ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(148, 34, 34, ${0.22 + rand() * 0.24})`;
+          ctx.lineWidth = 0.8 + rand() * 1.4;
+          ctx.stroke();
+        }
+      });
+
+      const scleraBump = makeCanvasTex(512, (ctx, s) => {
+        const rand = mulberry32(2042);
+        ctx.fillStyle = '#808080';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 3200; i++) {
+          const x = rand() * s, y = rand() * s, w = 4 + rand() * 14;
+          ctx.fillStyle = rand() > 0.5 ? 'rgba(210,210,210,0.08)' : 'rgba(50,50,50,0.08)';
+          ctx.fillRect(x, y, w, 1.5);
+        }
+      }, true);
+
+      // 2. Photorealistic Iris Stroma Texture (radial muscle fibers, Fuchs' crypts, concentric furrows) + Relief Bump Map
+      const irisTex = makeCanvasTex(1024, (ctx, s) => {
+        const rand = mulberry32(3099);
+        const cx = s / 2, cy = s / 2, r = s / 2;
+        const grad = ctx.createRadialGradient(cx, cy, r * 0.24, cx, cy, r);
+        grad.addColorStop(0.0, '#3d210d');
+        grad.addColorStop(0.30, '#7d4a1e');
+        grad.addColorStop(0.45, '#a46c33');
+        grad.addColorStop(0.62, '#5a6d72');
+        grad.addColorStop(0.86, '#36464d');
+        grad.addColorStop(1.0, '#181e22');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s, s);
+
+        // Concentric contraction furrows in ciliary zone
+        for (let k = 0; k < 5; k++) {
+          const baseR = r * (0.60 + k * 0.068);
+          ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const a = (i / 180) * Math.PI * 2;
+            const rr = baseR + Math.sin(a * 7 + k) * 3.5 + (rand() - 0.5) * 2.5;
+            const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = 'rgba(20, 26, 30, 0.26)';
+          ctx.lineWidth = 2.0 + rand() * 1.5;
+          ctx.stroke();
+        }
+
+        // Intricate radial stromal & dilator muscle fibers
+        for (let i = 0; i < 720; i++) {
+          const a = (i / 720) * Math.PI * 2 + (rand() - 0.5) * 0.01;
+          const inner = r * (0.26 + rand() * 0.05);
+          const outer = r * (0.88 + rand() * 0.10);
+          const mid = (inner + outer) * 0.5;
+          const wav = (rand() - 0.5) * 0.045;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+          ctx.quadraticCurveTo(cx + Math.cos(a + wav) * mid, cy + Math.sin(a + wav) * mid, cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
+          ctx.strokeStyle = rand() > 0.42 ? `rgba(202, 154, 98, ${0.14 + rand() * 0.18})` : `rgba(32, 42, 46, ${0.18 + rand() * 0.22})`;
+          ctx.lineWidth = 0.7 + rand() * 1.3;
+          ctx.stroke();
+        }
+
+        // Subtle Fuchs' crypts (diamond/teardrop stromal openings near collarette)
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 28) * Math.PI * 2 + (rand() - 0.5) * 0.12;
+          const cr = r * (0.48 + (rand() - 0.5) * 0.08);
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * cr, cy + Math.sin(a) * cr);
+          ctx.rotate(a);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 12 + rand() * 10, 4 + rand() * 4, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(24, 22, 20, 0.36)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Irregular organic collarette ridge
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const a = (i / 240) * Math.PI * 2;
+          const rr = r * (0.46 + Math.sin(a * 14 + 0.5) * 0.022 + Math.cos(a * 23) * 0.012 + (rand() - 0.5) * 0.008);
+          const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = 'rgba(222, 174, 114, 0.48)';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      });
+
+      const irisBump = makeCanvasTex(512, (ctx, s) => {
+        const rand = mulberry32(4099);
+        const cx = s / 2, cy = s / 2, r = s / 2;
+        ctx.fillStyle = '#707070';
+        ctx.fillRect(0, 0, s, s);
+        for (let k = 0; k < 5; k++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * (0.60 + k * 0.068), 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(30,30,30,0.35)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+        for (let i = 0; i < 560; i++) {
+          const a = (i / 560) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r * 0.26, cy + Math.sin(a) * r * 0.26);
+          ctx.lineTo(cx + Math.cos(a) * r * 0.96, cy + Math.sin(a) * r * 0.96);
+          ctx.strokeStyle = rand() > 0.5 ? 'rgba(240,240,240,0.32)' : 'rgba(20,20,20,0.32)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }, true);
+
+      // 3. Biological Retina & Choroid Texture
+      const retinaTex = makeCanvasTex(1024, (ctx, s) => {
+        const rand = mulberry32(5501);
+        ctx.fillStyle = '#9c3620';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 3000; i++) {
+          const x = rand() * s, y = rand() * s, rad = 4 + rand() * 18;
+          ctx.fillStyle = rand() > 0.5 ? 'rgba(130, 38, 22, 0.14)' : 'rgba(182, 74, 42, 0.12)';
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      const muscleTex = makeCanvasTex(512, (ctx, s) => {
+        const rand = mulberry32(6611);
+        ctx.fillStyle = '#7a2528';
+        ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 3) {
+          ctx.fillStyle = rand() > 0.5 ? 'rgba(155, 58, 58, 0.22)' : 'rgba(62, 16, 18, 0.25)';
+          ctx.fillRect(0, y, s, 1.5);
+        }
+      });
+
+      const eyeRoot = new THREE.Group();
+      eyeRoot.name = 'HumanEye_Assembly';
+      scene.add(eyeRoot);
+
+      function orientedSphere(r, ws, hs, ts, tl) {
+        const g = new THREE.SphereGeometry(r, ws, hs, 0, Math.PI * 2, ts, tl);
+        g.rotateX(Math.PI / 2);
+        return g;
+      }
+
+      // 1. Cornea (physically accurate wet refractive dome, zero artificial tint)
+      const corneaMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.02,
+        metalness: 0.0,
+        ior: 1.376,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.02,
+        reflectivity: 0.9,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const corneaMesh = new THREE.Mesh(orientedSphere(0.78, 64, 40, 0, 0.84), corneaMat);
+      corneaMesh.position.z = 0.54;
+      eyeRoot.add(corneaMesh);
+
+      // 2. Corneoscleral Limbus
+      const limbusMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(0.585, 0.026, 24, 72),
+        new THREE.MeshPhysicalMaterial({ color: 0xd8cfc4, roughness: 0.34, clearcoat: 0.3, transparent: true, opacity: 0.85 })
+      );
+      limbusMesh.position.z = 1.042;
+      eyeRoot.add(limbusMesh);
+
+      // 3. Sclera
+      const scleraMat = new THREE.MeshPhysicalMaterial({
+        map: scleraTex,
+        bumpMap: scleraBump,
+        bumpScale: 0.022,
+        color: 0xf4ede4,
+        roughness: 0.38,
+        clearcoat: 0.25,
+        clearcoatRoughness: 0.24,
+        transparent: true,
+        opacity: 1.0,
+        side: THREE.DoubleSide
+      });
+      const scleraMesh = new THREE.Mesh(orientedSphere(1.20, 72, 56, 0.51, Math.PI - 0.65), scleraMat);
+      scleraMesh.castShadow = true;
+      scleraMesh.receiveShadow = true;
+      eyeRoot.add(scleraMesh);
+
+      // 4. Conjunctiva
+      const conjMat = new THREE.MeshPhysicalMaterial({
+        map: scleraTex,
+        color: 0xf3d1cd,
+        roughness: 0.16,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.1,
+        transparent: true,
+        opacity: 0.36,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const conjMesh = new THREE.Mesh(orientedSphere(1.206, 56, 32, 0.53, 0.85), conjMat);
+      eyeRoot.add(conjMesh);
+
+      // 5. Iris (3D curved conical stroma with real anatomical thickness & collarette relief)
+      const irisProfile = [
+        new THREE.Vector2(0.184, 0.014),  // inner pupillary margin (anterior)
+        new THREE.Vector2(0.265, 0.024),  // collarette ridge peak
+        new THREE.Vector2(0.410, 0.010),  // mid-ciliary zone bow
+        new THREE.Vector2(0.580, -0.022), // peripheral iris root
+        new THREE.Vector2(0.580, -0.052), // posterior iris root
+        new THREE.Vector2(0.410, -0.022), // posterior pigment epithelium
+        new THREE.Vector2(0.184, -0.014), // inner pupillary margin (posterior)
+        new THREE.Vector2(0.184, 0.014),  // close profile
+      ];
+      const irisGeo = new THREE.LatheGeometry(irisProfile, 96);
+      irisGeo.rotateX(Math.PI / 2); // orient axis along +Z
+      const iPos = irisGeo.attributes.position, iUv = irisGeo.attributes.uv;
+      for (let i = 0; i < iPos.count; i++) iUv.setXY(i, iPos.getX(i) / 1.16 + 0.5, iPos.getY(i) / 1.16 + 0.5);
+      const irisMesh = new THREE.Mesh(
+        irisGeo,
+        new THREE.MeshStandardMaterial({ map: irisTex, bumpMap: irisBump, bumpScale: 0.022, roughness: 0.58, metalness: 0.02, side: THREE.DoubleSide })
+      );
+      irisMesh.name = 'Iris';
+      irisMesh.position.z = 0.78;
+      irisMesh.castShadow = true;
+      irisMesh.receiveShadow = true;
+      eyeRoot.add(irisMesh);
+
+      // 6. Pupil (true 3D central opening with beveled pupillary ruff & deep light-absorbing inner wall)
+      const pupilProfile = [
+        new THREE.Vector2(0.186, 0.015),  // anterior pupillary ruff outer edge
+        new THREE.Vector2(0.174, 0.008),  // rounded inner lip
+        new THREE.Vector2(0.172, -0.010), // deep inner aperture wall
+        new THREE.Vector2(0.186, -0.016), // posterior margin
+        new THREE.Vector2(0.186, 0.015),  // close profile
+      ];
+      const pupilGeo = new THREE.LatheGeometry(pupilProfile, 96);
+      pupilGeo.rotateX(Math.PI / 2);
+      const pupilMesh = new THREE.Mesh(
+        pupilGeo,
+        new THREE.MeshStandardMaterial({ color: 0x050507, bumpMap: irisBump, bumpScale: 0.008, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide })
+      );
+      pupilMesh.name = 'Pupil';
+      pupilMesh.position.z = 0.78;
+      eyeRoot.add(pupilMesh);
+
+      // 7. Anterior & Posterior Chambers (clear aqueous humor)
+      const antChMesh = new THREE.Mesh(orientedSphere(0.72, 32, 20, 0, 0.72), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.03, depthWrite: false }));
+      antChMesh.position.z = 0.55;
+      eyeRoot.add(antChMesh);
+
+      const postChGeo = new THREE.CylinderGeometry(0.55, 0.50, 0.08, 40, 1, true);
+      postChGeo.rotateX(Math.PI / 2);
+      const postChMesh = new THREE.Mesh(postChGeo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.03, depthWrite: false }));
+      postChMesh.position.z = 0.72;
+      eyeRoot.add(postChMesh);
+
+      // 8. Crystalline Lens (natural clear-to-warm biological refraction)
+      const lensGeo = new THREE.SphereGeometry(0.44, 56, 36);
+      lensGeo.scale(1.0, 1.0, 0.46);
+      const lensMesh = new THREE.Mesh(
+        lensGeo,
+        new THREE.MeshPhysicalMaterial({ color: 0xfbf8f2, transparent: true, opacity: 0.42, roughness: 0.04, ior: 1.406, clearcoat: 0.9, clearcoatRoughness: 0.04 })
+      );
+      lensMesh.position.z = 0.50;
+      eyeRoot.add(lensMesh);
+
+      // 9. Ciliary Body & Muscle
+      const cbMesh = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.075, 24, 72), new THREE.MeshStandardMaterial({ color: 0x4d1a1c, roughness: 0.65 }));
+      cbMesh.position.z = 0.58;
+      const cmMesh = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.045, 20, 72), new THREE.MeshStandardMaterial({ color: 0x6b282a, roughness: 0.6 }));
+      cmMesh.position.z = 0.56;
+      eyeRoot.add(cbMesh, cmMesh);
+
+      // 10. Zonular Fibers (natural collagenous suspensory ligaments)
+      const zonuleMat = new THREE.MeshStandardMaterial({ color: 0xe8e2d8, transparent: true, opacity: 0.55, roughness: 0.35 });
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2;
+        const c = new THREE.LineCurve3(new THREE.Vector3(Math.cos(a) * 0.43, Math.sin(a) * 0.43, 0.50), new THREE.Vector3(Math.cos(a) * 0.58, Math.sin(a) * 0.58, 0.56));
+        eyeRoot.add(new THREE.Mesh(new THREE.TubeGeometry(c, 2, 0.0035, 4, false), zonuleMat));
+      }
+
+      // 11. Vitreous Body
+      const vitMesh = new THREE.Mesh(orientedSphere(1.06, 36, 28, 0.55, Math.PI - 0.68), new THREE.MeshPhysicalMaterial({ color: 0xfdfbf7, transparent: true, opacity: 0.04, depthWrite: false }));
+      eyeRoot.add(vitMesh);
+
+      // 12. Choroid
+      const choroidMesh = new THREE.Mesh(
+        orientedSphere(1.135, 64, 48, 0.52, Math.PI - 0.66),
+        new THREE.MeshStandardMaterial({ map: retinaTex, color: 0x3a1014, roughness: 0.68, side: THREE.DoubleSide })
+      );
+      eyeRoot.add(choroidMesh);
+
+      // 13. Retina
+      const retinaMesh = new THREE.Mesh(
+        orientedSphere(1.095, 64, 48, 0.55, Math.PI - 0.69),
+        new THREE.MeshStandardMaterial({ map: retinaTex, bumpMap: scleraBump, bumpScale: 0.005, color: 0xb54428, roughness: 0.52, side: THREE.DoubleSide })
+      );
+      retinaMesh.receiveShadow = true;
+      eyeRoot.add(retinaMesh);
+
+      // 14. Macula & Fovea Centralis (natural luteal pigment, no artificial glow)
+      const macMesh = new THREE.Mesh(new THREE.CircleGeometry(0.16, 40), new THREE.MeshStandardMaterial({ color: 0xc27629, roughness: 0.55, side: THREE.DoubleSide }));
+      macMesh.position.set(0, 0, -1.082);
+      const fovMesh = new THREE.Mesh(new THREE.CircleGeometry(0.052, 32), new THREE.MeshStandardMaterial({ color: 0x7a3316, roughness: 0.45, side: THREE.DoubleSide }));
+      fovMesh.position.set(0, 0, -1.078);
+      eyeRoot.add(macMesh, fovMesh);
+
+      // 15. Optic Disc & Optic Nerve
+      const opticDiscMesh = new THREE.Mesh(new THREE.CircleGeometry(0.095, 36), new THREE.MeshStandardMaterial({ color: 0xebc2a4, roughness: 0.48, side: THREE.DoubleSide }));
+      opticDiscMesh.position.set(-0.28, 0.03, -1.045);
+      opticDiscMesh.lookAt(0, 0, 0);
+      eyeRoot.add(opticDiscMesh);
+
+      const onCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.28, 0.03, -1.05), new THREE.Vector3(-0.34, 0.02, -1.45), new THREE.Vector3(-0.46, 0, -1.95), new THREE.Vector3(-0.58, -0.02, -2.45)]);
+      const onMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(onCurve, 28, 0.14, 24, false),
+        new THREE.MeshStandardMaterial({ map: scleraTex, bumpMap: scleraBump, bumpScale: 0.006, color: 0xdfd0be, roughness: 0.58 })
+      );
+      eyeRoot.add(onMesh);
+
+      // 16. Retinal Blood Vessels (multi-order branching arterial & venous arcades)
+      const artMat = new THREE.MeshPhysicalMaterial({ color: 0xb01b1b, roughness: 0.3, clearcoat: 0.4 });
+      const veinMat = new THREE.MeshPhysicalMaterial({ color: 0x5c1116, roughness: 0.34, clearcoat: 0.35 });
+      [
+        { pts: [[-0.28, 0.03, -1.04], [-0.18, 0.25, -1.03], [0.05, 0.34, -1.01], [0.35, 0.28, -0.97], [0.58, 0.16, -0.87]], mat: artMat, r: 0.011 },
+        { pts: [[-0.28, 0.03, -1.04], [-0.16, -0.22, -1.04], [0.08, -0.32, -1.01], [0.38, -0.25, -0.96], [0.60, -0.14, -0.86]], mat: veinMat, r: 0.013 },
+        { pts: [[-0.28, 0.03, -1.04], [-0.45, 0.24, -0.94], [-0.66, 0.38, -0.78]], mat: artMat, r: 0.010 },
+        { pts: [[-0.28, 0.03, -1.04], [-0.46, -0.22, -0.94], [-0.68, -0.36, -0.76]], mat: veinMat, r: 0.012 },
+        { pts: [[0.05, 0.34, -1.01], [0.08, 0.16, -1.06]], mat: artMat, r: 0.0055 },
+        { pts: [[0.08, -0.32, -1.01], [0.06, -0.15, -1.06]], mat: veinMat, r: 0.0065 },
+        { pts: [[-0.18, 0.25, -1.03], [-0.26, 0.44, -0.95]], mat: artMat, r: 0.006 },
+        { pts: [[-0.16, -0.22, -1.04], [-0.24, -0.42, -0.95]], mat: veinMat, r: 0.007 },
+      ].forEach((vp) => {
+        const c = new THREE.CatmullRomCurve3(vp.pts.map(p => new THREE.Vector3(...p)));
+        eyeRoot.add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, vp.r, 8, false), vp.mat));
+      });
+
+      // 17. Extraocular Muscles (striated skeletal muscle fibers inserting at Spiral of Tillaux outside sclera)
+      const mMat = new THREE.MeshStandardMaterial({ map: muscleTex, bumpMap: scleraBump, bumpScale: 0.015, color: 0x852b2e, roughness: 0.56 });
+      [
+        [[0, 1.09, 0.58], [0, 1.26, 0.05], [0, 1.18, -0.85], [-0.25, 0.55, -1.95]],
+        [[0, -1.09, 0.58], [0, -1.26, 0.05], [0, -1.18, -0.85], [-0.25, -0.55, -1.95]],
+        [[-1.09, 0, 0.58], [-1.26, 0, 0.05], [-1.18, 0, -0.85], [-0.65, 0, -1.95]],
+        [[1.09, 0, 0.58], [1.26, 0, 0.05], [1.18, 0, -0.85], [0.45, 0, -1.95]],
+      ].forEach((pts) => {
+        const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+        const g = new THREE.TubeGeometry(c, 28, 0.075, 12, false);
+        g.scale(1.0, 0.55, 1.0);
+        const m = new THREE.Mesh(g, mMat);
+        m.castShadow = true;
+        eyeRoot.add(m);
+      });
+
+      // Continuous CatmullRomCurve3 camera & lookAt splines + single GSAP ScrollTrigger master timeline
+      const camCurve = new THREE.CatmullRomCurve3(waypoints.map(w => new THREE.Vector3(...w.cam)), false, 'centripetal');
+      const lookCurve = new THREE.CatmullRomCurve3(waypoints.map(w => new THREE.Vector3(...w.look)), false, 'centripetal');
+
+      const scrollState = { p: 0 };
+      const targetLook = new THREE.Vector3(0, 0, 0);
+      const camPosVec = new THREE.Vector3(2.6, 0.9, 3.6);
+      const lookVec = new THREE.Vector3(0, 0, 0);
+
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        const masterTL = gsap.timeline({
+          scrollTrigger: {
+            trigger: '#scroll-track',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.75,
+          }
+        });
+        masterTL.to(scrollState, { p: 1, ease: 'none', duration: 1 });
+      }
+
+      // Map scroll progress p (0..1) through non-uniform waypoint percentages to spline parameter u (0..1)
+      function sampleByProgress(p) {
+        const clamped = Math.max(0, Math.min(1, p));
+        let idx = 0;
+        for (let i = 0; i < waypoints.length - 1; i++) {
+          if (clamped >= waypoints[i].p && clamped <= waypoints[i + 1].p) {
+            idx = i;
+            break;
+          }
+        }
+        const w0 = waypoints[idx];
+        const w1 = waypoints[idx + 1];
+        const segFrac = (clamped - w0.p) / Math.max(0.0001, w1.p - w0.p);
+        const splineU = (idx + segFrac) / (waypoints.length - 1);
+
+        camCurve.getPoint(splineU, camPosVec);
+        lookCurve.getPoint(splineU, lookVec);
+
+        corneaMat.opacity = THREE.MathUtils.lerp(w0.corneaOp, w1.corneaOp, segFrac);
+        scleraMat.opacity = THREE.MathUtils.lerp(w0.scleraOp, w1.scleraOp, segFrac);
+        internalLight.intensity = THREE.MathUtils.lerp(w0.internalInt, w1.internalInt, segFrac);
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        sampleByProgress(scrollState.p);
+        camera.position.lerp(camPosVec, 0.14);
+        targetLook.lerp(lookVec, 0.14);
+        camera.lookAt(targetLook);
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    })();
+  </script>
+
+
+</body></html>

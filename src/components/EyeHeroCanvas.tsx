@@ -6,6 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CLINIC_IMAGES, CLINIC_PHONES, PageRoute } from '../data/clinicData';
 import { useLanguage } from '../context/LanguageContext';
 
+import { buildHumanEyeModel } from './three/buildHumanEyeModel';
+
 gsap.registerPlugin(ScrollTrigger);
 
 interface EyeHeroCanvasProps {
@@ -24,14 +26,14 @@ interface AnatomicalLabel {
 }
 
 const ANATOMICAL_STRUCTURES: AnatomicalLabel[] = [
-  { id: 'cornea', ar: 'القرنية', en: 'Cornea', pos: new THREE.Vector3(0, 0.35, 1.38), minP: 0.05, maxP: 0.72 },
-  { id: 'iris', ar: 'القزحية', en: 'Iris', pos: new THREE.Vector3(0.48, 0.22, 1.05), minP: 0.15, maxP: 0.75 },
-  { id: 'pupil', ar: 'البؤبؤ', en: 'Pupil', pos: new THREE.Vector3(0, 0, 1.08), minP: 0.2, maxP: 0.68 },
-  { id: 'lens', ar: 'العدسة', en: 'Lens', pos: new THREE.Vector3(-0.35, -0.18, 0.68), minP: 0.42, maxP: 0.85 },
-  { id: 'vitreous', ar: 'الجسم الزجاجي', en: 'Vitreous Body', pos: new THREE.Vector3(0.35, -0.3, -0.1), minP: 0.48, maxP: 0.88 },
-  { id: 'retina', ar: 'الشبكية', en: 'Retina', pos: new THREE.Vector3(-0.45, 0.35, -0.92), minP: 0.5, maxP: 0.9 },
-  { id: 'choroid', ar: 'المشيمية', en: 'Choroid', pos: new THREE.Vector3(0.55, 0.45, -0.85), minP: 0.52, maxP: 0.9 },
-  { id: 'optic-nerve', ar: 'العصب البصري', en: 'Optic Nerve', pos: new THREE.Vector3(0, -0.1, -1.35), minP: 0.55, maxP: 0.92 },
+  { id: 'cornea', ar: 'القرنية', en: 'Cornea', pos: new THREE.Vector3(0, 0.34, 1.24), minP: 0.05, maxP: 0.72 },
+  { id: 'iris', ar: 'القزحية', en: 'Iris', pos: new THREE.Vector3(0.42, 0.16, 0.8), minP: 0.14, maxP: 0.75 },
+  { id: 'pupil', ar: 'البؤبؤ', en: 'Pupil', pos: new THREE.Vector3(0, 0, 0.78), minP: 0.18, maxP: 0.68 },
+  { id: 'lens', ar: 'العدسة', en: 'Lens', pos: new THREE.Vector3(-0.34, -0.14, 0.5), minP: 0.4, maxP: 0.85 },
+  { id: 'vitreous', ar: 'الجسم الزجاجي', en: 'Vitreous Body', pos: new THREE.Vector3(0.28, -0.22, -0.12), minP: 0.48, maxP: 0.88 },
+  { id: 'retina', ar: 'الشبكية', en: 'Retina', pos: new THREE.Vector3(0.42, 0.28, -0.92), minP: 0.5, maxP: 0.9 },
+  { id: 'choroid', ar: 'المشيمية', en: 'Choroid', pos: new THREE.Vector3(-0.48, 0.38, -0.88), minP: 0.52, maxP: 0.9 },
+  { id: 'optic-nerve', ar: 'العصب البصري', en: 'Optic Nerve', pos: new THREE.Vector3(-0.28, 0.03, -1.06), minP: 0.55, maxP: 0.92 },
 ];
 
 const HOME_COPY = {
@@ -67,73 +69,6 @@ const HOME_COPY = {
   },
 } as const;
 
-function createIrisTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d')!;
-  const cx = 256;
-  const cy = 256;
-
-  ctx.fillStyle = '#10091F';
-  ctx.fillRect(0, 0, 512, 512);
-
-  const grad = ctx.createRadialGradient(cx, cy, 45, cx, cy, 240);
-  grad.addColorStop(0, '#090512');
-  grad.addColorStop(0.26, '#8052C8');
-  grad.addColorStop(0.45, '#492477');
-  grad.addColorStop(0.82, '#21113D');
-  grad.addColorStop(1, '#10091F');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 245, 0, Math.PI * 2);
-  ctx.fill();
-
-  for (let i = 0; i < 360; i++) {
-    const ang = (i * Math.PI) / 180;
-    ctx.strokeStyle = i % 3 === 0 ? 'rgba(182, 154, 232, 0.34)' : 'rgba(128, 82, 200, 0.22)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(ang) * 68, cy + Math.sin(ang) * 68);
-    ctx.lineTo(cx + Math.cos(ang + 0.04) * 235, cy + Math.sin(ang + 0.04) * 235);
-    ctx.stroke();
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAnisotropy;
-  return tex;
-}
-
-function createScleraTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#eef1f6';
-  ctx.fillRect(0, 0, 512, 512);
-  ctx.strokeStyle = 'rgba(180, 55, 65, 0.18)';
-  ctx.lineWidth = 1;
-
-  for (let i = 0; i < 42; i++) {
-    ctx.beginPath();
-    let x = (i * 37) % 512;
-    let y = (i * 71) % 512;
-    ctx.moveTo(x, y);
-    for (let s = 0; s < 5; s++) {
-      x += Math.sin(i + s) * 24;
-      y += Math.cos(i * s) * 24;
-      ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAnisotropy;
-  return tex;
-}
-
 function detectSoftwareGl(): boolean {
   try {
     const canvas = document.createElement('canvas');
@@ -154,6 +89,8 @@ interface CameraFraming {
   startX: number;
   startY: number;
   startZ: number;
+  lookX: number;
+  lookY: number;
   exitZ: number;
 }
 
@@ -172,27 +109,36 @@ function computeCameraFraming(width: number, height: number, lang: 'ar' | 'en'):
   let startX = 0;
   let startY = 0.1;
   let startZ = 4.8;
+  let lookX = 0;
+  let lookY = 0;
 
   if (isDesktop) {
-    // Mirror eye horizontally so the eye sits opposite the text column in both Arabic (RTL) and English (LTR)
+    // Frame eye cleanly in the open half opposite the editorial column (left in Arabic RTL, right in English LTR)
     const sign = lang === 'ar' ? 1 : -1;
-    startX = sign * (width >= 1600 ? 1.45 : 1.3);
-    startY = 0.12;
-    startZ = width >= 1600 ? 4.9 : 4.75;
+    startX = sign * (width >= 1600 ? 2.1 : 1.95);
+    startY = 0.16;
+    startZ = width >= 1600 ? 5.0 : 4.85;
+    lookX = sign * (width >= 1600 ? 1.28 : 1.18);
+    lookY = 0.04;
   } else if (isPortrait) {
-    // Center eye in upper-middle viewport above bottom-docked editorial card
-    startX = 0;
-    startY = -0.34;
-    startZ = aspect < 0.65 ? 5.65 : 5.15;
+    // Place eye cleanly in upper open viewport above the bottom-docked editorial card
+    startX = 0.25;
+    startY = -0.6;
+    startZ = aspect < 0.65 ? 5.85 : 5.25;
+    lookX = 0;
+    lookY = aspect < 0.65 ? -1.18 : -0.95;
   } else {
     // Landscape phone or tablet (<1024px)
-    startX = lang === 'ar' ? 0.55 : -0.55;
-    startY = -0.08;
-    startZ = isShortLandscape ? 5.2 : 4.8;
+    const sign = lang === 'ar' ? 1 : -1;
+    startX = sign * 1.15;
+    startY = 0.08;
+    startZ = isShortLandscape ? 5.2 : 4.85;
+    lookX = sign * 0.85;
+    lookY = 0;
   }
 
   const exitZ = isPortrait ? 5.0 : 4.4;
-  return { fov, startX, startY, startZ, exitZ };
+  return { fov, startX, startY, startZ, lookX, lookY, exitZ };
 }
 
 export function EyeHeroCanvas({
@@ -263,6 +209,8 @@ export function EyeHeroCanvas({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const maxDpr = isSoftwareGl ? 1 : isNarrowViewport ? 1.5 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(container.clientWidth, Math.max(container.clientHeight, 1));
@@ -293,123 +241,41 @@ export function EyeHeroCanvas({
     const camera = new THREE.PerspectiveCamera(
       framing.fov,
       container.clientWidth / Math.max(container.clientHeight, 1),
-      0.1,
-      100
+      0.04,
+      60
     );
     camera.position.set(framing.startX, framing.startY, framing.startZ);
+    camera.lookAt(framing.lookX, framing.lookY, 0);
 
-    // Three-point + warm/cool lighting rig
-    const hemiLight = new THREE.HemisphereLight(0xaec8ff, 0x2a144a, 0.75);
+    // Medical Studio Lighting + purple ambient bounce & internal illumination for ocular exploration
+    const hemiLight = new THREE.HemisphereLight(0xf2efe9, 0x26143e, 0.55);
     scene.add(hemiLight);
-    const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.45);
-    keyLight.position.set(4, 3, 5);
+
+    const keyLight = new THREE.DirectionalLight(0xfff9f2, 1.55);
+    keyLight.position.set(3.2, 3.8, 4.8);
+    if (!isSoftwareGl) {
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.bias = -0.0005;
+    }
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x8052c8, 1.05);
-    rimLight.position.set(-4, -2, -3);
+
+    const fillLight = new THREE.DirectionalLight(0xe6ecf2, 0.6);
+    fillLight.position.set(-3.8, -1.2, 2.5);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xcab6f2, 0.55);
+    rimLight.position.set(-2.8, 2.2, -4.0);
     scene.add(rimLight);
-    const innerLight = new THREE.PointLight(0xb69ae8, 1.3, 6);
-    innerLight.position.set(0, 0, -0.3);
+
+    const innerLight = new THREE.PointLight(0xffdfc2, 0.35, 5.5, 1.4);
+    innerLight.position.set(0, 0.08, 0.12);
     scene.add(innerLight);
 
-    const eyeGroup = new THREE.Group();
-    scene.add(eyeGroup);
-
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    const scleraTex = createScleraTexture(maxAniso);
-    const irisTex = createIrisTexture(maxAniso);
-
-    const seg = isNarrowViewport ? 32 : 48;
-    const innerSeg = isNarrowViewport ? 28 : 40;
-
-    // 1. Sclera Outer Globe (open anterior aperture for pupil entry)
-    const scleraGeo = new THREE.SphereGeometry(1.3, seg, seg, 0, Math.PI * 2, 0.36, Math.PI - 0.36);
-    scleraGeo.rotateX(Math.PI / 2);
-    const scleraMat = new THREE.MeshStandardMaterial({
-      map: scleraTex,
-      roughness: 0.38,
-      metalness: 0.05,
-      side: THREE.DoubleSide,
-    });
-    eyeGroup.add(new THREE.Mesh(scleraGeo, scleraMat));
-
-    // 2. Choroid Inner Shell
-    const choroidGeo = new THREE.SphereGeometry(1.23, innerSeg, innerSeg, 0, Math.PI * 2, 0.42, Math.PI - 0.42);
-    choroidGeo.rotateX(Math.PI / 2);
-    const choroidMat = new THREE.MeshStandardMaterial({
-      color: 0x3b1822,
-      roughness: 0.65,
-      metalness: 0.05,
-      side: THREE.BackSide,
-    });
-    eyeGroup.add(new THREE.Mesh(choroidGeo, choroidMat));
-
-    // 3. Retina Inner Neural Layer
-    const retinaGeo = new THREE.SphereGeometry(1.18, innerSeg, innerSeg, 0, Math.PI * 2, 0.48, Math.PI - 0.48);
-    retinaGeo.rotateX(Math.PI / 2);
-    const retinaMat = new THREE.MeshStandardMaterial({
-      color: 0x9e4234,
-      emissive: 0x260b07,
-      roughness: 0.72,
-      side: THREE.BackSide,
-    });
-    eyeGroup.add(new THREE.Mesh(retinaGeo, retinaMat));
-
-    // 4. Iris Ring
-    const irisGeo = new THREE.RingGeometry(0.19, 0.56, isNarrowViewport ? 48 : 64);
-    const irisMat = new THREE.MeshStandardMaterial({
-      map: irisTex,
-      roughness: 0.45,
-      metalness: 0.08,
-      side: THREE.DoubleSide,
-    });
-    const irisMesh = new THREE.Mesh(irisGeo, irisMat);
-    irisMesh.position.z = 1.07;
-    eyeGroup.add(irisMesh);
-
-    // 5. Cornea Dome
-    const corneaGeo = new THREE.SphereGeometry(0.62, innerSeg, 28, 0, Math.PI * 2, 0, 1.05);
-    corneaGeo.rotateX(Math.PI / 2);
-    const corneaMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdbeafe,
-      transparent: true,
-      opacity: isSoftwareGl ? 0.28 : 0.24,
-      roughness: 0.05,
-      metalness: 0.0,
-      clearcoat: 1.0,
-      ior: 1.38,
-      depthWrite: false,
-    });
-    const corneaMesh = new THREE.Mesh(corneaGeo, corneaMat);
-    corneaMesh.position.z = 0.85;
-    corneaMesh.renderOrder = 3;
-    eyeGroup.add(corneaMesh);
-
-    // 6. Crystalline Lens
-    const lensGeo = new THREE.SphereGeometry(0.34, 28, 22);
-    lensGeo.scale(1, 1, 0.48);
-    const lensMat = new THREE.MeshPhysicalMaterial({
-      color: 0xfef3c7,
-      transparent: true,
-      opacity: 0.48,
-      roughness: 0.12,
-      clearcoat: 0.8,
-      ior: 1.41,
-    });
-    const lensMesh = new THREE.Mesh(lensGeo, lensMat);
-    lensMesh.position.z = 0.72;
-    eyeGroup.add(lensMesh);
-
-    // 7. Optic Nerve Stalk
-    const nerveGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.9, 20);
-    nerveGeo.rotateX(Math.PI / 2);
-    const nerveMat = new THREE.MeshStandardMaterial({
-      color: 0xd9c2a3,
-      roughness: 0.7,
-      metalness: 0.02,
-    });
-    const nerveMesh = new THREE.Mesh(nerveGeo, nerveMat);
-    nerveMesh.position.set(0, -0.08, -1.55);
-    eyeGroup.add(nerveMesh);
+    const eyeRig = buildHumanEyeModel(maxAniso);
+    const { eyeGroup, corneaMat, scleraMat } = eyeRig;
+    scene.add(eyeGroup);
 
     // Floating Label DOM Elements (no backdrop-filter over WebGL)
     labelsLayer.innerHTML = '';
@@ -429,6 +295,7 @@ export function EyeHeroCanvas({
     let journeyProgress = 0;
     let heroVisible = true;
     const _projVec = new THREE.Vector3();
+    const _lookTarget = new THREE.Vector3();
 
     const updateJourney = (p: number) => {
       journeyProgress = p;
@@ -439,9 +306,17 @@ export function EyeHeroCanvas({
         camera.position.set(
           THREE.MathUtils.lerp(framing.startX, 0, t),
           THREE.MathUtils.lerp(framing.startY, 0, t),
-          THREE.MathUtils.lerp(framing.startZ, 2.3, t)
+          THREE.MathUtils.lerp(framing.startZ, 1.82, t)
         );
-        camera.lookAt(0, 0, 0);
+        _lookTarget.set(
+          THREE.MathUtils.lerp(framing.lookX, 0, t),
+          THREE.MathUtils.lerp(framing.lookY, 0, t),
+          THREE.MathUtils.lerp(0, 0.78, t)
+        );
+        camera.lookAt(_lookTarget);
+        corneaMat.opacity = THREE.MathUtils.lerp(0.24, 0.09, t);
+        scleraMat.opacity = THREE.MathUtils.lerp(1.0, 0.96, t);
+        innerLight.intensity = THREE.MathUtils.lerp(0.35, 0.55, t);
         if (overlay) {
           const op = Math.max(0, 1 - t * 1.6);
           overlay.style.opacity = String(op);
@@ -450,8 +325,20 @@ export function EyeHeroCanvas({
         setPhaseIndex(1);
       } else if (p < 0.55) {
         const t = (p - 0.25) / 0.3;
-        camera.position.set(0, 0, THREE.MathUtils.lerp(2.3, 0.2, t));
-        camera.lookAt(0, 0, -1.2);
+        camera.position.set(
+          THREE.MathUtils.lerp(0, 0.04, t),
+          THREE.MathUtils.lerp(0, 0.01, t),
+          THREE.MathUtils.lerp(1.82, 0.34, t)
+        );
+        _lookTarget.set(
+          THREE.MathUtils.lerp(0, -0.06, t),
+          THREE.MathUtils.lerp(0, 0.01, t),
+          THREE.MathUtils.lerp(0.78, -0.95, t)
+        );
+        camera.lookAt(_lookTarget);
+        corneaMat.opacity = THREE.MathUtils.lerp(0.09, 0.03, t);
+        scleraMat.opacity = THREE.MathUtils.lerp(0.96, 0.82, t);
+        innerLight.intensity = THREE.MathUtils.lerp(0.55, 1.45, t);
         if (overlay) {
           overlay.style.opacity = '0';
           overlay.style.pointerEvents = 'none';
@@ -460,11 +347,19 @@ export function EyeHeroCanvas({
       } else if (p < 0.8) {
         const t = (p - 0.55) / 0.25;
         camera.position.set(
-          Math.sin(t * Math.PI) * 0.35,
-          Math.cos(t * Math.PI) * 0.15,
-          THREE.MathUtils.lerp(0.2, -0.35, t)
+          0.04 + Math.sin(t * Math.PI) * 0.22,
+          0.01 + Math.sin(t * Math.PI * 2) * 0.08,
+          THREE.MathUtils.lerp(0.34, -0.42, t)
         );
-        camera.lookAt(0, 0, -1.2);
+        _lookTarget.set(
+          THREE.MathUtils.lerp(-0.06, -0.22, t),
+          THREE.MathUtils.lerp(0.01, 0.02, t),
+          THREE.MathUtils.lerp(-0.95, -1.1, t)
+        );
+        camera.lookAt(_lookTarget);
+        corneaMat.opacity = 0.03;
+        scleraMat.opacity = THREE.MathUtils.lerp(0.82, 0.72, t);
+        innerLight.intensity = THREE.MathUtils.lerp(1.45, 1.85, t);
         if (overlay) {
           overlay.style.opacity = '0';
           overlay.style.pointerEvents = 'none';
@@ -472,8 +367,26 @@ export function EyeHeroCanvas({
         setPhaseIndex(3);
       } else {
         const t = (p - 0.8) / 0.2;
-        camera.position.set(0, 0, THREE.MathUtils.lerp(-0.35, framing.exitZ, t));
-        camera.lookAt(0, 0, 0);
+        if (t < 0.35) {
+          const leg = t / 0.35;
+          camera.position.set(
+            THREE.MathUtils.lerp(0.04, 0, leg),
+            THREE.MathUtils.lerp(0.01, 0, leg),
+            THREE.MathUtils.lerp(-0.42, 0.82, leg)
+          );
+        } else {
+          const leg = (t - 0.35) / 0.65;
+          camera.position.set(0, 0, THREE.MathUtils.lerp(0.82, framing.exitZ, leg));
+        }
+        _lookTarget.set(
+          THREE.MathUtils.lerp(-0.22, 0, t),
+          THREE.MathUtils.lerp(0.02, 0, t),
+          THREE.MathUtils.lerp(-1.1, 0, t)
+        );
+        camera.lookAt(_lookTarget);
+        corneaMat.opacity = THREE.MathUtils.lerp(0.03, 0.24, t);
+        scleraMat.opacity = THREE.MathUtils.lerp(0.72, 1.0, t);
+        innerLight.intensity = THREE.MathUtils.lerp(1.85, 0.35, t);
         if (overlay) {
           overlay.style.opacity = '0';
           overlay.style.pointerEvents = 'none';
@@ -638,8 +551,12 @@ export function EyeHeroCanvas({
     const tick = () => {
       if (heroVisible) {
         const t = performance.now() - startTime;
-        eyeGroup.rotation.y = Math.sin(t * 0.0005) * 0.08;
-        eyeGroup.rotation.x = Math.cos(t * 0.0004) * 0.04;
+        const entryDamp = THREE.MathUtils.clamp(1 - (journeyProgress - 0.14) / 0.1, 0, 1);
+        const exitRestore = THREE.MathUtils.clamp((journeyProgress - 0.88) / 0.1, 0, 1);
+        const motionDamp = Math.max(entryDamp, exitRestore);
+        eyeGroup.rotation.y = Math.sin(t * 0.0005) * 0.08 * motionDamp;
+        eyeGroup.rotation.x = Math.cos(t * 0.0004) * 0.04 * motionDamp;
+        eyeGroup.position.y = Math.sin(t * 0.00085) * 0.035 * motionDamp;
         renderer.render(scene, camera);
         updateLeaderLines();
       }
@@ -662,22 +579,7 @@ export function EyeHeroCanvas({
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
 
-      scleraGeo.dispose();
-      scleraMat.dispose();
-      choroidGeo.dispose();
-      choroidMat.dispose();
-      retinaGeo.dispose();
-      retinaMat.dispose();
-      irisGeo.dispose();
-      irisMat.dispose();
-      corneaGeo.dispose();
-      corneaMat.dispose();
-      lensGeo.dispose();
-      lensMat.dispose();
-      nerveGeo.dispose();
-      nerveMat.dispose();
-      scleraTex.dispose();
-      irisTex.dispose();
+      eyeRig.dispose();
       scene.environment?.dispose();
       renderer.dispose();
     };
