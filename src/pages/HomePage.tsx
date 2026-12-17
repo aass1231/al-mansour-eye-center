@@ -7,6 +7,7 @@ import { SeamlessImage } from '../components/SeamlessImage';
 interface HomePageProps {
   onNavigate: (route: PageRoute, query?: string) => void;
   onBackdropOpacityChange: (opacity: number) => void;
+  onSceneReady?: () => void;
 }
 
 const HOME_SECTION_COPY = {
@@ -57,7 +58,7 @@ const HOME_SECTION_COPY = {
   },
 } as const;
 
-export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps) {
+export function HomePage({ onNavigate, onBackdropOpacityChange, onSceneReady }: HomePageProps) {
   const { lang, common } = useLanguage();
   const copy = HOME_SECTION_COPY[lang];
   const galleryRef = useRef<HTMLElement | null>(null);
@@ -72,6 +73,7 @@ export function HomePage({ onNavigate, onBackdropOpacityChange }: HomePageProps)
         onNavigate={onNavigate}
         onScrollToGallery={scrollToGallery}
         onBackdropOpacityChange={onBackdropOpacityChange}
+        onSceneReady={onSceneReady}
       />
 
       <div id="post-eye-video-zone" className="relative z-10">

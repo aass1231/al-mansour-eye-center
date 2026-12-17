@@ -3,9 +3,10 @@ import { CLINIC_IMAGES, CLINIC_VIDEO_SOURCES } from '../data/clinicData';
 
 interface CinematicBackdropProps {
   opacity?: number;
+  deferMedia?: boolean;
 }
 
-export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
+export function CinematicBackdrop({ opacity = 1, deferMedia = false }: CinematicBackdropProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [posterError, setPosterError] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -28,9 +29,11 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
     return undefined;
   }, []);
 
+  const shouldDefer = deferMedia && opacity <= 0.01 && !prefersReducedMotion && !videoFailed;
+
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || prefersReducedMotion || videoFailed) return;
+    if (!video || prefersReducedMotion || videoFailed || shouldDefer) return;
 
     // Ensure muted/playsInline DOM properties are set before play() for iOS Safari & Chrome autoplay policy
     video.muted = true;
@@ -89,9 +92,9 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
       window.removeEventListener('keydown', onUserGesture);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [opacity, prefersReducedMotion, videoFailed]);
+  }, [opacity, prefersReducedMotion, videoFailed, shouldDefer]);
 
-  const showPoster = prefersReducedMotion || videoFailed || !videoReady;
+  const showPoster = !shouldDefer && (prefersReducedMotion || videoFailed || !videoReady);
 
   return (
     <div
@@ -100,18 +103,18 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
       className="fixed inset-0 w-full h-dvh z-0 pointer-events-none overflow-hidden transition-opacity duration-500"
       style={{ opacity }}
     >
-      {!prefersReducedMotion && !videoFailed && (
+      {!prefersReducedMotion && !videoFailed && !shouldDefer && (
         <video
           ref={videoRef}
           id="cinematic-bg-video"
           src={CLINIC_VIDEO_SOURCES[0]}
           poster={CLINIC_IMAGES.videoPoster}
           className="absolute inset-0 w-full h-full object-cover object-[50%_46%] sm:object-center scale-[1.03]"
-          autoPlay
+          autoPlay={opacity > 0.01}
           muted
           loop
           playsInline
-          preload="auto"
+          preload={opacity > 0.01 ? 'auto' : 'metadata'}
           disablePictureInPicture
           onLoadedData={() => setVideoReady(true)}
           onCanPlay={() => setVideoReady(true)}
@@ -127,9 +130,9 @@ export function CinematicBackdrop({ opacity = 1 }: CinematicBackdropProps) {
             src={CLINIC_IMAGES.videoPoster}
             alt=""
             referrerPolicy="no-referrer"
-            loading="eager"
+            loading={opacity > 0.01 ? 'eager' : 'lazy'}
             decoding="async"
-            fetchPriority="high"
+            fetchPriority={opacity > 0.01 ? 'high' : 'low'}
             onError={() => setPosterError(true)}
             className="absolute inset-0 w-full h-full object-cover object-[50%_46%] sm:object-center scale-[1.03]"
           />

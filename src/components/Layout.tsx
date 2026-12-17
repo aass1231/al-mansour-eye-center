@@ -9,6 +9,7 @@ interface LayoutProps {
   onNavigate: (route: PageRoute, query?: string) => void;
   children: React.ReactNode;
   backdropOpacity?: number;
+  deferBackdropMedia?: boolean;
   hideHeaderCta?: boolean;
   fullFooter?: boolean;
   noFooter?: boolean;
@@ -19,6 +20,7 @@ export function Layout({
   onNavigate,
   children,
   backdropOpacity = 1,
+  deferBackdropMedia = false,
   hideHeaderCta = false,
   fullFooter = false,
   noFooter = false,
@@ -62,7 +64,7 @@ export function Layout({
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <CinematicBackdrop opacity={backdropOpacity} />
+      <CinematicBackdrop opacity={backdropOpacity} deferMedia={deferBackdropMedia} />
 
       <a
         href="#main-content"
@@ -232,7 +234,6 @@ export function Layout({
                     src={CLINIC_IMAGES.logo}
                     className="w-10 h-10 object-contain shrink-0"
                     fallbackIcon="visibility"
-                    priority
                   />
                   <span className="font-title text-title-lg text-dark-on-surface">
                     {common.fullCenterName}
@@ -357,7 +358,6 @@ export function Layout({
                   src={CLINIC_IMAGES.logo}
                   className="w-10 h-10 object-contain shrink-0"
                   fallbackIcon="visibility"
-                  priority
                 />
                 <div>
                   <p className="font-title text-title-lg text-dark-on-surface">

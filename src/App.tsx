@@ -1,17 +1,32 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { Layout } from './components/Layout';
 import { PageRoute } from './data/clinicData';
-import { HomePage } from './pages/HomePage';
-import { AboutPage } from './pages/AboutPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { SurgeriesPage } from './pages/SurgeriesPage';
-import { TechnologyPage } from './pages/TechnologyPage';
-import { DoctorsPage } from './pages/DoctorsPage';
-import { PatientGuidePage } from './pages/PatientGuidePage';
-import { FaqPage } from './pages/FaqPage';
-import { ContactPage } from './pages/ContactPage';
-import { AppointmentPage } from './pages/AppointmentPage';
+
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })),
+);
+const SurgeriesPage = lazy(() =>
+  import('./pages/SurgeriesPage').then((m) => ({ default: m.SurgeriesPage })),
+);
+const TechnologyPage = lazy(() =>
+  import('./pages/TechnologyPage').then((m) => ({ default: m.TechnologyPage })),
+);
+const DoctorsPage = lazy(() =>
+  import('./pages/DoctorsPage').then((m) => ({ default: m.DoctorsPage })),
+);
+const PatientGuidePage = lazy(() =>
+  import('./pages/PatientGuidePage').then((m) => ({ default: m.PatientGuidePage })),
+);
+const FaqPage = lazy(() => import('./pages/FaqPage').then((m) => ({ default: m.FaqPage })));
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+const AppointmentPage = lazy(() =>
+  import('./pages/AppointmentPage').then((m) => ({ default: m.AppointmentPage })),
+);
 
 const VALID_ROUTES = new Set<PageRoute>([
   '/',
@@ -108,10 +123,15 @@ const PAGE_TITLES: Record<PageRoute, { ar: string; en: string }> = {
   },
 };
 
+function PageSuspensePlaceholder() {
+  return <div className="min-h-dvh bg-dark-surface-dim/90" aria-hidden="true" />;
+}
+
 function AppShell() {
   const { lang } = useLanguage();
   const [locationState, setLocationState] = useState(parseRouteFromLocation);
   const [homeBackdropOpacity, setHomeBackdropOpacity] = useState(0);
+  const [homeHeroReady, setHomeHeroReady] = useState(false);
 
   useEffect(() => {
     const onPopState = () => setLocationState(parseRouteFromLocation());
@@ -133,6 +153,7 @@ function AppShell() {
     window.history.pushState({}, '', url);
     if (route === '/') {
       setHomeBackdropOpacity(0);
+      setHomeHeroReady(false);
     }
     const params = new URLSearchParams(query || '');
     setLocationState({
@@ -150,6 +171,7 @@ function AppShell() {
           <HomePage
             onNavigate={navigate}
             onBackdropOpacityChange={setHomeBackdropOpacity}
+            onSceneReady={() => setHomeHeroReady(true)}
           />
         );
       case '/about':
@@ -186,11 +208,12 @@ function AppShell() {
       currentRoute={locationState.route}
       onNavigate={navigate}
       backdropOpacity={isHome ? homeBackdropOpacity : 1}
+      deferBackdropMedia={isHome && !homeHeroReady}
       hideHeaderCta={isAppointments}
       fullFooter={isHome}
       noFooter={isAppointments}
     >
-      {renderPage()}
+      <Suspense fallback={<PageSuspensePlaceholder />}>{renderPage()}</Suspense>
     </Layout>
   );
 }
